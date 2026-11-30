@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Staff-Client Manager</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#e8ebf2;--card:#eef0f7;--text:#1a1a2e;--muted:#6b7080;--border:#dadfec;
+  --accent:#4f46e5;--accent2:#ec4899;--accent-text:#fff;--danger:#dc2626;--good:#059669;
+  --clayS1:#ffffff;--clayS2:#b9bfd1;
+  color-scheme: light;
+}
+html{box-sizing:border-box;height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#1b1c26;--card:#22232f;--text:#eee;--muted:#999;--border:#333;--clayS1:#2d2f3d;--clayS2:#121319;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#1b1c26;--card:#22232f;--text:#eee;--muted:#999;--border:#333;--clayS1:#2d2f3d;--clayS2:#121319;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100%;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:none;border-radius:22px;padding:16px;margin-bottom:14px;
+  box-shadow:8px 8px 16px var(--clayS2),-8px -8px 16px var(--clayS1)}
+h1{font-size:1.2rem;margin:0;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1rem;margin:0 0 8px}
+.pic{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;margin-bottom:8px;overflow:hidden;font-size:1.3rem}
+.pic img{width:100%;height:100%;object-fit:cover}
+.thumb{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accent2);color:#fff;font-size:.7rem}
+.inline{display:flex;gap:6px;align-items:center}
+.inline input{flex:1}
+.inline button{width:auto;margin:0;padding:8px 10px}
+.box{background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(236,72,153,.08));border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;font-size:.85rem}
+label{display:block;font-size:.8rem;color:var(--muted);margin:8px 0 4px}
+input,select{width:100%;padding:11px;border:none;border-radius:14px;background:var(--bg);color:var(--text);font-size:.95rem;
+  box-shadow:inset 3px 3px 6px var(--clayS2),inset -3px -3px 6px var(--clayS1)}
+button{width:100%;padding:12px;border:1px solid rgba(255,255,255,.35);border-radius:16px;
+  background:linear-gradient(135deg,rgba(79,70,229,.75),rgba(236,72,153,.7));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:var(--accent-text);font-size:.95rem;font-weight:600;margin-top:10px;cursor:pointer;box-shadow:0 6px 14px rgba(79,70,229,.25)}
+button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border);color:var(--text);width:auto;padding:8px 12px;box-shadow:none;font-weight:500}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tab{padding:8px 12px;border-radius:14px;border:1px solid var(--border);white-space:nowrap;cursor:pointer;font-size:.85rem;background:var(--card)}
+.tab.active{background:linear-gradient(135deg,rgba(79,70,229,.8),rgba(236,72,153,.75));backdrop-filter:blur(8px);color:var(--accent-text);border-color:transparent}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.err{color:var(--danger);font-size:.8rem;margin-top:6px}
+.muted{color:var(--muted);font-size:.78rem}
+.hidden{display:none}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#staffView,#adminView{padding-bottom:78px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;display:flex;
+  background:rgba(238,240,247,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+:root[data-theme="dark"] .bottomnav{background:rgba(34,35,47,.75)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:rgba(34,35,47,.75)}}
+.navbtn{flex:1;background:none;border:none;box-shadow:none;color:var(--muted);padding:10px 2px;font-size:.68rem;margin:0;border-radius:0;font-weight:500}
+.navbtn.active{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="loginView">
+  <div class="card">
+    <h1>Login</h1>
+    <div class="tabs">
+      <div class="tab active" id="tabAdmin">Admin</div>
+      <div class="tab" id="tabStaff">Staff</div>
+    </div>
+    <label>ID</label><input id="loginId">
+    <label>Password</label><input id="loginPass" type="password">
+    <button id="btnLogin">Login</button>
+    <div class="err hidden" id="loginErr"></div>
+    <div class="muted" id="loginHint" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div id="adminView" class="hidden">
+  <div class="topbar"><h1>Admin</h1></div>
+
+  <div id="adHome" class="stab">
+    <div id="addStaff" class="card">
+      <h2>New Staff</h2>
+      <label>Name</label><input id="nsName">
+      <label>Phone</label><input id="nsPhone">
+      <label>Address</label><input id="nsAddr">
+      <label>Income % (default 20)</label><input id="nsPercent" type="number" value="20">
+      <label>Photo</label>
+      <div class="inline">
+        <input id="nsPhoto" type="file" accept="image/*">
+        <button type="button" class="secondary" id="btnOpenCamera" style="width:auto">📷 Camera</button>
+      </div>
+      <div id="cameraBox" class="hidden" style="margin-top:8px">
+        <video id="camVideo" autoplay playsinline muted style="width:100%;border-radius:14px;background:#000"></video>
+        <div class="inline" style="margin-top:6px">
+          <button type="button" id="btnCapture">Capture</button>
+          <button type="button" class="secondary" id="btnCloseCam">Cancel</button>
+        </div>
+      </div>
+      <canvas id="camCanvas" style="display:none"></canvas>
+      <div id="capturedPreview" class="hidden" style="margin-top:8px">
+        <img id="capturedImg" style="width:70px;height:70px;border-radius:50%;object-fit:cover">
+        <span class="muted">Photo captured ✓</span>
+      </div>
+      <button id="btnAddStaff">Generate ID &amp; Add Staff</button>
+      <div class="err hidden" id="nsErr"></div>
+      <div class="box hidden" id="nsResult"></div>
+    </div>
+    <div id="staffList" class="card"><h2>Staff &amp; Income %</h2><div class="muted">Change the Income % and press Save</div><div id="staffListBody"></div></div>
+  </div>
+
+  <div id="adClients" class="stab hidden">
+    <div id="addClient" class="card">
+      <h2>New Client</h2>
+      <label>First Name</label><input id="ncFirst">
+      <label>Last Name</label><input id="ncLast">
+      <label>Batch / Service</label><input id="ncBatch">
+      <label>Days</label><input id="ncDays" type="number">
+      <label>Price (auto: days × ₹100)</label><input id="ncPrice" type="number" readonly>
+      <label>Date</label><input id="ncDate" type="date">
+      <label>Time</label><input id="ncTime" type="time">
+      <label>Staff (referred by)</label><select id="ncStaff"></select>
+      <button id="btnAddClient">Add Client</button>
+      <div class="err hidden" id="ncErr"></div>
+    </div>
+    <div id="clientList" class="card"><h2>All Clients</h2><div id="clientListBody"></div></div>
+    <div id="search" class="card">
+      <h2>Search by Client ID</h2>
+      <label>11 Digit Client ID</label><input id="searchId" maxlength="11">
+      <button id="btnSearch">Search</button>
+      <div id="searchResult" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="adRequests" class="stab hidden">
+    <div id="requests" class="card"><h2>Client Requests (from Staff)</h2><div id="requestsBody"></div></div>
+    <div id="renewals" class="card"><h2>Renewal Requests</h2><div id="renewalsBody"></div></div>
+    <div id="demos" class="card"><h2>Demo Requests</h2><div id="demosBody"></div></div>
+  </div>
+
+  <div id="adWithdrawals" class="stab hidden">
+    <div class="card">
+      <div class="tabs">
+        <div class="tab active" data-wt="wPending">Pending</div>
+        <div class="tab" data-wt="wCompleted">Completed</div>
+        <div class="tab" data-wt="wRejected">Rejected</div>
+      </div>
+      <div id="wPending"><div id="withdrawalsBody"></div></div>
+      <div id="wCompleted" class="hidden"><div id="wCompletedBody"></div></div>
+      <div id="wRejected" class="hidden"><div id="wRejectedBody"></div></div>
+    </div>
+  </div>
+
+  <div id="adSettings" class="stab hidden">
+    <div class="card">
+      <h2>About</h2>
+      <div class="pic" id="aPic">A</div>
+      <label>Name</label><input id="aName">
+      <label>Phone</label><input id="aPhone">
+      <label>Photo</label><input id="aPhotoFile" type="file" accept="image/*">
+      <button id="aBtnSaveProfile">Save Profile</button>
+      <div class="err hidden" id="aProfileErr"></div>
+    </div>
+    <div class="card">
+      <h2>Theme</h2>
+      <div class="inline"><button class="secondary" id="aBtnLight">Light</button><button class="secondary" id="aBtnDark">Dark</button></div>
+    </div>
+    <div class="card">
+      <h2>Admins</h2>
+      <label>Name</label><input id="naName">
+      <label>Phone</label><input id="naPhone">
+      <label>Profit % (share of profit left after staff commission)</label><input id="naPercent" type="number" value="50">
+      <button id="btnAddAdmin">Generate ID &amp; Add Admin</button>
+      <div class="err hidden" id="naErr"></div>
+      <div class="box hidden" id="naResult"></div>
+      <div class="muted" style="margin-top:10px">Example: course ₹3000, staff commission 20% = ₹600, available profit = ₹2400. An admin with 50% share earns ₹1200 from this client.</div>
+      <div style="margin-top:10px" id="adminsListBody"></div>
+    </div>
+    <div class="card">
+      <h2>Share App with Staff</h2>
+      <div class="box">Share this link with your staff so they can log in:<br><b id="shareLink"></b>
+        <button class="secondary" id="btnCopyLink" style="margin-top:8px">Copy Link</button>
+        <div class="muted" style="margin-top:8px">On an Android phone: open this link in Chrome, tap the menu (⋮) in the top right, then choose "Add to Home screen" — it will then open like an app from the home screen.</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Change Password</h2>
+      <label>Current Password</label><input id="aOldPass" type="password">
+      <label>New Password</label><input id="aNewPass" type="password">
+      <button id="aBtnChangePass">Update Password</button>
+      <div class="err hidden" id="aPassErr"></div>
+    </div>
+    <div class="card"><button class="secondary" id="btnLogoutA" style="color:var(--danger);border-color:var(--danger);width:100%">Logout</button></div>
+  </div>
+
+  <div class="bottomnav">
+    <button class="navbtn active" data-ad="adHome">🏠<br>Home</button>
+    <button class="navbtn" data-ad="adClients">👥<br>Clients</button>
+    <button class="navbtn" data-ad="adRequests">📨<br>Requests</button>
+    <button class="navbtn" data-ad="adWithdrawals">💰<br>Withdrawals</button>
+    <button class="navbtn" data-ad="adSettings">⚙️<br>Settings</button>
+  </div>
+</div>
+
+<div id="staffView" class="hidden">
+  <div class="topbar"><h1 id="staffTitle">Staff</h1></div>
+
+  <div id="stHome" class="stab">
+    <div class="card">
+      <div class="pic" id="staffPic"></div>
+      <div id="staffAbout" class="muted"></div>
+    </div>
+    <div class="card">
+      <h2>Request Demo</h2>
+      <label>First Name</label><input id="rdFirst">
+      <label>Last Name</label><input id="rdLast">
+      <label>Phone Number</label>
+      <div class="inline"><select id="rdCc" style="flex:0 0 auto;width:auto"></select><input id="rdPhone" type="tel" maxlength="10" placeholder="10 digit number"></div>
+      <label>Address</label><input id="rdAddr">
+      <label>Demo Duration (days)</label><input id="rdDays" value="1" readonly>
+      <button id="btnRequestDemo">Request Demo</button>
+      <div class="err hidden" id="rdErr"></div>
+      <div style="margin-top:10px"><h2>My Demo Requests</h2><div id="myDemosBody"></div></div>
+    </div>
+    <div class="card">
+      <h2>My Requests</h2>
+      <div id="myRequestsBody"></div>
+    </div>
+    <div class="card">
+      <h2>My Active Clients</h2>
+      <div id="myClientsBody"></div>
+      <div class="row" style="font-weight:600;border:none"><span id="myPercentLabel">Total Income</span><span id="myTotal">₹0</span></div>
+    </div>
+  </div>
+
+  <div id="stAdd" class="stab hidden">
+    <div class="card">
+      <h2>Add Member</h2>
+      <label>First Name</label><input id="amFirst">
+      <label>Last Name</label><input id="amLast">
+      <label>Address</label><input id="amAddr">
+      <label>Phone Number</label>
+      <div class="inline"><select id="amCc" style="flex:0 0 auto;width:auto"></select><input id="amPhone" type="tel" maxlength="10" placeholder="10 digit number"></div>
+      <label>Course Duration (days)</label><input id="amDays" type="number">
+      <button id="btnAccessKey">Access Key (Send Request)</button>
+      <div class="err hidden" id="amErr"></div>
+    </div>
+    <div class="card">
+      <h2>Renew Existing Client</h2>
+      <label>11 Digit Client ID</label><input id="rnSearchId" maxlength="11">
+      <button id="btnRnSearch">Search</button>
+      <div id="rnSearchResult" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div id="stExpired" class="stab hidden">
+    <div class="card"><h2>Expired Members</h2><div id="myExpiredBody"></div></div>
+  </div>
+
+  <div id="stWithdraw" class="stab hidden">
+    <div class="card">
+      <div class="tabs" id="stWithdrawTabs">
+        <div class="tab active" data-wrt="wrRequest">Request</div>
+        <div class="tab" data-wrt="wrIncome">Income History</div>
+        <div class="tab" data-wrt="wrCompleted">Completed</div>
+        <div class="tab" data-wrt="wrRejected">Rejected</div>
+      </div>
+      <div id="wrRequest">
+        <div class="row" style="font-weight:600;border:none"><span>Available Balance</span><span id="balAmt">₹0</span></div>
+        <button id="btnShowWithdraw">Withdraw</button>
+        <div id="withdrawForm" class="hidden" style="margin-top:8px">
+          <label>Amount (min ₹1, max ₹10000)</label><input id="wAmt" type="number">
+          <label>UPI ID</label><input id="wUpi" placeholder="example@upi">
+          <label>Or QR Code Image</label><input id="wQr" type="file" accept="image/*">
+          <button id="btnSubmitWithdraw">Submit Withdrawal Request</button>
+          <div class="err hidden" id="wErr"></div>
+        </div>
+        <div style="margin-top:10px"><h2>Pending</h2><div id="myWithdrawalsBody"></div></div>
+      </div>
+      <div id="wrIncome" class="hidden"><div id="wrIncomeBody"></div></div>
+      <div id="wrCompleted" class="hidden"><div id="wrCompletedBody"></div></div>
+      <div id="wrRejected" class="hidden"><div id="wrRejectedBody"></div></div>
+    </div>
+  </div>
+
+  <div id="stSettings" class="stab hidden">
+    <div class="card">
+      <div class="pic" id="stPicBig"></div>
+      <div id="staffAboutFull" class="muted"></div>
+    </div>
+    <div class="card">
+      <h2>Theme</h2>
+      <div class="inline"><button class="secondary" id="btnLight">Light</button><button class="secondary" id="btnDark">Dark</button></div>
+    </div>
+    <div class="card">
+      <h2>Change Password</h2>
+      <label>Current Password</label><input id="oldPass" type="password">
+      <label>New Password</label><input id="newPass" type="password">
+      <button id="btnChangePass">Update Password</button>
+      <div class="err hidden" id="passErr"></div>
+    </div>
+    <div class="card"><button class="secondary" id="btnLogoutS" style="color:var(--danger);border-color:var(--danger);width:100%">Logout</button></div>
+  </div>
+
+  <div class="bottomnav">
+    <button class="navbtn active" data-st="stHome">🏠<br>Home</button>
+    <button class="navbtn" data-st="stAdd">➕<br>Add Member</button>
+    <button class="navbtn" data-st="stExpired">⏳<br>Expired</button>
+    <button class="navbtn" data-st="stWithdraw">💰<br>Withdraw</button>
+    <button class="navbtn" data-st="stSettings">⚙️<br>Settings</button>
+  </div>
+</div>
+
+</div>
+
+<div id="staffDetailModal" class="hidden" style="position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto">
+  <div class="wrap">
+    <div class="topbar"><h1>Staff Details</h1><button class="secondary" id="btnCloseStaffDetail">Close</button></div>
+    <div id="staffDetailBody"></div>
+  </div>
+</div>
+<!-- STEP 1: Firebase SDKs (compat version — same API shape as before) -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBwSHBry5YiJUyJg5N5anl6CiM1fj2BGvg",
+  authDomain: "aadhar-staff-2.firebaseapp.com",
+  projectId: "aadhar-staff-2",
+  storageBucket: "aadhar-staff-2.firebasestorage.app",
+  messagingSenderId: "334742946551",
+  appId: "1:334742946551:web:82ccd38673725211aac9f2"
+};
+firebase.initializeApp(firebaseConfig);
+const fsdb = firebase.firestore();
+/* Firebase Storage now requires a paid Blaze plan, so images are resized and
+   stored directly in Firestore as compressed data URLs instead — no billing needed. */
+function resizeImageToDataURL(file, maxDim, quality){
+  maxDim = maxDim || 640; quality = quality || 0.75;
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onerror = ()=>reject(new Error('Could not read file'));
+    reader.onload = (e)=>{
+      const img = new Image();
+      img.onerror = ()=>reject(new Error('Could not read image'));
+      img.onload = ()=>{
+        let w=img.width, h=img.height;
+        if(w>h){ if(w>maxDim){ h=Math.round(h*maxDim/w); w=maxDim; } }
+        else { if(h>maxDim){ w=Math.round(w*maxDim/h); h=maxDim; } }
+        const c = document.createElement('canvas');
+        c.width=w; c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+async function uploadFile(file, folder){
+  const url = await resizeImageToDataURL(file);
+  return {id:'inline', url};
+}
+let capturedBlob = null, camStream = null;
+async function openCamera(){
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+    document.getElementById('camVideo').srcObject = camStream;
+    document.getElementById('cameraBox').classList.remove('hidden');
+  }catch(e){ alert('Camera access failed: '+e.message); }
+}
+function closeCamera(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById('cameraBox').classList.add('hidden');
+}
+function captureCamPhoto(){
+  const v=document.getElementById('camVideo'), c=document.getElementById('camCanvas');
+  c.width=v.videoWidth||480; c.height=v.videoHeight||480;
+  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  c.toBlob(blob=>{
+    capturedBlob = blob;
+    document.getElementById('capturedImg').src = URL.createObjectURL(blob);
+    document.getElementById('capturedPreview').classList.remove('hidden');
+    closeCamera();
+  }, 'image/jpeg', 0.9);
+}
+</script>
+<script>
+let db=null, role='admin', session=null;
+function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try{ localStorage.setItem('theme',t); }catch(e){} }
+(function(){ try{ const t=localStorage.getItem('theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){} })();
+function switchStaffTab(t){
+  ['stHome','stAdd','stExpired','stWithdraw','stSettings'].forEach(x=>$(x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('#staffView .navbtn').forEach(el=>el.classList.toggle('active',el.dataset.st===t));
+  if(t==='stWithdraw') loadMyWithdrawTab('wrRequest');
+}
+/* STEP 3: After you deploy (e.g. to Firebase Hosting), put your live URL here */
+const APP_LINK='https://PASTE-YOUR-DEPLOYED-URL.web.app';
+async function loadAdminAbout(){
+  $('shareLink').textContent=APP_LINK;
+  try{
+    const snap=await db.doc('settings/admin').get();
+    const d=snap.exists?snap.data():{};
+    $('aName').value=d.name||''; $('aPhone').value=d.phone||'';
+    $('aPic').innerHTML = d.photoUrl ? `<img src="${esc(d.photoUrl)}">` : 'A';
+  }catch(e){}
+}
+async function saveAdminProfile(){
+  $('aProfileErr').classList.add('hidden');
+  const name=$('aName').value.trim(), phone=$('aPhone').value.trim();
+  const file=$('aPhotoFile').files[0];
+  try{
+    const data={name,phone};
+    if(file){ const r=await uploadFile(file,'admin-photos'); data.photoUrl=r.url; data.photoAssetId=r.id; }
+    await db.doc('settings/admin').update(data);
+    $('aPhotoFile').value='';
+    loadAdminAbout();
+  }catch(e){ showErr('aProfileErr','Failed: '+e.message); }
+}
+async function copyShareLink(){
+  try{ await navigator.clipboard.writeText(APP_LINK); $('btnCopyLink').textContent='Copied!'; setTimeout(()=>$('btnCopyLink').textContent='Copy Link',1500); }
+  catch(e){ alert(APP_LINK); }
+}
+async function changeAdminPassword(){
+  $('aPassErr').classList.add('hidden');
+  const op=$('aOldPass').value, np=$('aNewPass').value;
+  if(!op||!np){ showErr('aPassErr','Please fill both fields'); return; }
+  try{
+    const snap=await db.doc('settings/admin').get();
+    if(!snap.exists || snap.data().password!==op){ showErr('aPassErr','Current password is incorrect'); return; }
+    await db.doc('settings/admin').update({password:np});
+    $('aOldPass').value='';$('aNewPass').value='';
+  }catch(e){ showErr('aPassErr','Failed: '+e.message); }
+}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+const CC=[["+91","India"],["+1","USA/Canada"],["+44","UK"],["+61","Australia"],["+971","UAE"],["+966","Saudi Arabia"],["+974","Qatar"],["+973","Bahrain"],["+965","Kuwait"],["+968","Oman"],["+65","Singapore"],["+60","Malaysia"],["+62","Indonesia"],["+63","Philippines"],["+66","Thailand"],["+84","Vietnam"],["+86","China"],["+81","Japan"],["+82","South Korea"],["+92","Pakistan"],["+880","Bangladesh"],["+94","Sri Lanka"],["+977","Nepal"],["+975","Bhutan"],["+95","Myanmar"],["+93","Afghanistan"],["+98","Iran"],["+964","Iraq"],["+90","Turkey"],["+20","Egypt"],["+27","South Africa"],["+234","Nigeria"],["+254","Kenya"],["+233","Ghana"],["+212","Morocco"],["+33","France"],["+49","Germany"],["+39","Italy"],["+34","Spain"],["+31","Netherlands"],["+41","Switzerland"],["+32","Belgium"],["+46","Sweden"],["+47","Norway"],["+45","Denmark"],["+358","Finland"],["+48","Poland"],["+351","Portugal"],["+353","Ireland"],["+30","Greece"],["+36","Hungary"],["+420","Czech Republic"],["+43","Austria"],["+7","Russia"],["+380","Ukraine"],["+55","Brazil"],["+52","Mexico"],["+54","Argentina"],["+56","Chile"],["+57","Colombia"],["+51","Peru"],["+64","New Zealand"],["+972","Israel"],["+961","Lebanon"],["+962","Jordan"]];
+function populateCC(id){ const el=$(id); el.innerHTML=CC.map(c=>`<option value="${c[0]}">${c[0]} ${c[1]}</option>`).join(''); el.value='+91'; }
+function limitDigits(id,n){ $(id).oninput=()=>{ $(id).value=$(id).value.replace(/\D/g,'').slice(0,n); }; }
+function showErr(id,msg){const e=$(id);e.textContent=msg;e.classList.remove('hidden');}
+
+async function init(){
+  db = fsdb;
+  $('tabAdmin').onclick=()=>{$('tabAdmin').classList.add('active');$('tabStaff').classList.remove('active');role='admin';};
+  $('tabStaff').onclick=()=>{$('tabStaff').classList.add('active');$('tabAdmin').classList.remove('active');role='staff';};
+  $('btnLogin').onclick=doLogin;
+  $('btnLogoutA').onclick=logout;
+  $('btnLogoutS').onclick=logout;
+  $('btnAddStaff').onclick=addStaff;
+  $('btnAddClient').onclick=addClient;
+  $('btnSearch').onclick=searchClient;
+  $('ncDays').oninput=()=>{ $('ncPrice').value = (Number($('ncDays').value)||0)*100; };
+  $('btnChangePass').onclick=changePassword;
+  $('btnAccessKey').onclick=submitRequest;
+  $('btnRnSearch').onclick=searchForRenewal;
+  $('btnShowWithdraw').onclick=()=>$('withdrawForm').classList.toggle('hidden');
+  $('btnSubmitWithdraw').onclick=submitWithdrawal;
+  $('btnRequestDemo').onclick=submitDemoRequest;
+  populateCC('amCc'); populateCC('rdCc');
+  $('btnCloseStaffDetail').onclick=closeStaffDetail;
+  $('btnOpenCamera').onclick=openCamera;
+  $('btnCapture').onclick=captureCamPhoto;
+  $('btnCloseCam').onclick=closeCamera;
+  limitDigits('amPhone',10); limitDigits('rdPhone',10);
+  document.querySelectorAll('#staffView .navbtn').forEach(b=>b.onclick=()=>switchStaffTab(b.dataset.st));
+  document.querySelectorAll('#adminView .navbtn').forEach(b=>b.onclick=()=>switchAdminTab(b.dataset.ad));
+  document.querySelectorAll('#adWithdrawals .tab').forEach(t=>t.onclick=()=>switchWithdrawTab(t.dataset.wt));
+  document.querySelectorAll('#stWithdrawTabs .tab').forEach(t=>t.onclick=()=>loadMyWithdrawTab(t.dataset.wrt));
+  $('btnAddAdmin').onclick=addAdmin;
+  $('btnLight').onclick=()=>setTheme('light'); $('btnDark').onclick=()=>setTheme('dark');
+  $('aBtnLight').onclick=()=>setTheme('light'); $('aBtnDark').onclick=()=>setTheme('dark');
+  $('aBtnChangePass').onclick=changeAdminPassword;
+}
+
+async function doLogin(){
+  if(!db){ showErr('loginErr','App is not ready yet, please try again.'); return; }
+  const id=$('loginId').value.trim(), pass=$('loginPass').value;
+  $('loginErr').classList.add('hidden');
+  if(!id||!pass){ showErr('loginErr','Please enter both ID and Password'); return; }
+  try{
+    if(role==='admin'){
+      const snap = await db.doc('settings/admin').get();
+      if(!snap.exists){
+        await db.doc('settings/admin').set({id,password:pass});
+        session={role:'admin'}; showAdmin(); return;
+      }
+      const s=snap.data();
+      if(s.id!==id || s.password!==pass){ showErr('loginErr','ID/Password do not match'); return; }
+      session={role:'admin'}; showAdmin();
+    } else {
+      const snap = await db.doc('staff/'+id).get();
+      if(!snap.exists || snap.data().password!==pass){ showErr('loginErr','ID/Password do not match'); return; }
+      const sd=snap.data();
+      session={role:'staff', id, name:sd.name, phone:sd.phone, address:sd.address, percent:sd.incomePercent||20, photo:sd.photoUrl||null};
+      showStaff();
+    }
+  }catch(e){ showErr('loginErr','Login failed: '+e.message); }
+}
+function logout(){
+  session=null;
+  $('adminView').classList.add('hidden'); $('staffView').classList.add('hidden');
+  $('loginView').classList.remove('hidden'); $('loginId').value=''; $('loginPass').value='';
+}
+
+async function showAdmin(){
+  $('loginView').classList.add('hidden'); $('adminView').classList.remove('hidden');
+  switchAdminTab('adHome');
+  loadStaffOptions(); loadStaffList(); loadClientList(); loadRequests(); loadWithdrawals(); loadDemos();
+  loadAdmins(); loadAdminAbout(); loadRenewalRequests();
+}
+function switchAdminTab(t){
+  ['adHome','adClients','adRequests','adWithdrawals','adSettings'].forEach(x=>$(x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('#adminView .navbtn').forEach(el=>el.classList.toggle('active',el.dataset.ad===t));
+}
+function switchWithdrawTab(t){
+  ['wPending','wCompleted','wRejected'].forEach(x=>$(x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('#adWithdrawals .tab').forEach(el=>el.classList.toggle('active',el.dataset.wt===t));
+  if(t==='wCompleted') loadWithdrawalHistory('approved','wCompletedBody');
+  if(t==='wRejected') loadWithdrawalHistory('rejected','wRejectedBody');
+}
+async function loadWithdrawalHistory(status, bodyId){
+  const wsnap = await db.collection('withdrawals').get();
+  const docs = wsnap.docs.filter(w=>w.data().status===status).sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $(bodyId).innerHTML = docs.map(w=>{
+    const d=w.data();
+    return `<div class="row"><span>${esc(d.staffName)} — ₹${esc(d.amount)}</span><span class="muted">${new Date(d.createdAt).toLocaleDateString()}</span></div>`;
+  }).join('') || `<div class="muted">No ${status} withdrawals yet</div>`;
+}
+function randStr(len){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s=''; for(let i=0;i<len;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+async function addStaff(){
+  const name=$('nsName').value.trim(), phone=$('nsPhone').value.trim(), addr=$('nsAddr').value.trim();
+  const percent=Number($('nsPercent').value)||20;
+  $('nsErr').classList.add('hidden'); $('nsResult').classList.add('hidden');
+  if(!name||!phone){ showErr('nsErr','Please enter Name and Phone'); return; }
+  try{
+    const dup = await db.collection('staff').where('phone','==',phone).limit(1).get();
+    if(!dup.empty){ showErr('nsErr','This phone number is already registered with another staff member'); return; }
+    let id, ex;
+    do{ id='STF'+randStr(4); ex=await db.doc('staff/'+id).get(); } while(ex.exists);
+    const pass=randStr(6);
+    let photoUrl=null, photoAssetId=null;
+    const photoFile = capturedBlob || $('nsPhoto').files[0];
+    if(photoFile){ const r = await uploadFile(photoFile,'staff-photos'); photoUrl=r.url; photoAssetId=r.id; }
+    await db.doc('staff/'+id).set({name,phone,address:addr,password:pass,incomePercent:percent,photoUrl,photoAssetId,createdAt:Date.now()});
+    $('nsName').value='';$('nsPhone').value='';$('nsAddr').value='';$('nsPercent').value='20';$('nsPhoto').value='';
+    capturedBlob=null; $('capturedPreview').classList.add('hidden');
+    $('nsResult').classList.remove('hidden');
+    $('nsResult').innerHTML = `Staff created! <br><b>ID:</b> ${esc(id)} &nbsp; <b>Password:</b> ${esc(pass)}<br>Please share these details with the staff member manually.`;
+    loadStaffOptions(); loadStaffList();
+  }catch(e){ showErr('nsErr','Failed: '+e.message); }
+}
+async function openStaffDetail(id){
+  const snap = await db.doc('staff/'+id).get();
+  if(!snap.exists) return;
+  const sd = snap.data(); const pct = sd.incomePercent||20;
+  const clientSnap = await db.collection('clients').get();
+  const mine = clientSnap.docs.filter(c=>c.data().staffId===id);
+  const wSnap = await db.collection('withdrawals').get();
+  const myW = wSnap.docs.filter(w=>w.data().staffId===id);
+  const withdrawn = myW.filter(w=>w.data().status!=='rejected').reduce((a,w)=>a+Number(w.data().amount||0),0);
+  const adjSnap = await db.collection('adjustments').get();
+  const myAdj = adjSnap.docs.filter(a=>a.data().staffId===id);
+  const adjTotal = myAdj.reduce((a,x)=>a+Number(x.data().amount||0),0);
+  const renewalSnap = await db.collection('renewals').get();
+  const myRenewals = renewalSnap.docs.filter(r=>r.data().staffId===id);
+  const renewalIncome = myRenewals.reduce((a,r)=>a+Number(r.data().price||0)*(pct/2)/100,0);
+  const income = mine.reduce((a,c)=>a+Number(c.data().price||0)*pct/100,0) + renewalIncome;
+  const balance = income-withdrawn+adjTotal;
+  const thumb = sd.photoUrl ? `<img class="thumb" style="width:60px;height:60px" src="${esc(sd.photoUrl)}">` : '';
+  const membersHtml = mine.map(c=>{ const d=c.data(); return `<div class="row"><span>${esc(d.name)} — ${esc(d.batch)} (${esc(d.days)}d)</span><span>₹${esc(d.price)}</span></div>`; }).join('') || '<div class="muted">No members added yet</div>';
+  const renewalsHtml = myRenewals.length ? myRenewals.map(r=>{ const x=r.data(); return `<div class="row"><span>Renewal — ${esc(x.clientId)} (+${esc(x.days)}d)</span><span>₹${(Number(x.price)*(pct/2)/100).toFixed(0)}</span></div>`; }).join('') : '';
+  const adjHtml = myAdj.slice().sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0)).map(a=>{ const x=a.data(); return `<div class="row"><span>${x.amount>=0?'+':''}₹${esc(x.amount)} — ${esc(x.note||'')}</span><span class="muted">${new Date(x.createdAt).toLocaleDateString()}</span></div>`; }).join('') || '<div class="muted">No adjustments yet</div>';
+  $('staffDetailBody').innerHTML = `
+    <div class="card">
+      ${thumb}
+      <div class="muted" style="margin-top:6px">ID: <b>${esc(id)}</b> &nbsp; Phone: ${esc(sd.phone||'-')} &nbsp; Address: ${esc(sd.address||'-')} &nbsp; Income %: <b>${pct}%</b></div>
+    </div>
+    <div class="card">
+      <div class="row" style="font-weight:600;border:none"><span>Members Added</span><span>${mine.length}</span></div>
+      <div class="row" style="border:none"><span>Total Earned</span><span>₹${income.toFixed(0)}</span></div>
+      <div class="row" style="border:none"><span>Withdrawn</span><span>₹${withdrawn.toFixed(0)}</span></div>
+      <div class="row" style="font-weight:600;border:none"><span>Available Balance</span><span>₹${balance.toFixed(0)}</span></div>
+    </div>
+    <div class="card">
+      <h2>Adjust Balance Manually</h2>
+      <label>Amount (use - for deduction, e.g. -200)</label><input id="adjAmt" type="number">
+      <label>Note (reason)</label><input id="adjNote" placeholder="e.g. correction, bonus">
+      <button id="btnApplyAdj">Apply Adjustment</button>
+      <div class="err hidden" id="adjErr"></div>
+      <div style="margin-top:10px"><h2>Adjustment History</h2>${adjHtml}</div>
+    </div>
+    <div class="card"><h2>Members</h2>${membersHtml}</div>
+    ${renewalsHtml ? `<div class="card"><h2>Renewals Processed</h2>${renewalsHtml}</div>` : ''}
+  `;
+  $('btnApplyAdj').onclick=()=>applyAdjustment(id);
+  $('staffDetailModal').classList.remove('hidden');
+}
+function closeStaffDetail(){ $('staffDetailModal').classList.add('hidden'); loadStaffList(); }
+async function applyAdjustment(staffId){
+  $('adjErr').classList.add('hidden');
+  const amt = Number($('adjAmt').value);
+  const note = $('adjNote').value.trim();
+  if(!amt){ showErr('adjErr','Please enter a non-zero amount'); return; }
+  try{
+    await db.collection('adjustments').add({staffId, amount:amt, note, createdAt:Date.now()});
+    $('adjAmt').value=''; $('adjNote').value='';
+    openStaffDetail(staffId);
+  }catch(e){ showErr('adjErr','Failed: '+e.message); }
+}
+async function disableStaff(id){
+  if(!confirm('Are you sure you want to disable this staff member? All their details will be permanently deleted from the backend.')) return;
+  try{ await db.doc('staff/'+id).delete(); loadStaffOptions(); loadStaffList(); }
+  catch(e){ alert('Failed: '+e.message); }
+}
+async function changePercent(id, val){
+  const p=Number(val); if(isNaN(p)||p<0||p>100) return;
+  try{ await db.doc('staff/'+id).update({incomePercent:p}); loadStaffList(); }catch(e){}
+}
+async function changePassword(){
+  $('passErr').classList.add('hidden');
+  const op=$('oldPass').value, np=$('newPass').value;
+  if(!op||!np){ showErr('passErr','Please fill both fields'); return; }
+  try{
+    const snap=await db.doc('staff/'+session.id).get();
+    if(!snap.exists || snap.data().password!==op){ showErr('passErr','Current password is incorrect'); return; }
+    await db.doc('staff/'+session.id).update({password:np});
+    $('oldPass').value='';$('newPass').value='';
+  }catch(e){ showErr('passErr','Failed: '+e.message); }
+}
+async function loadStaffOptions(){
+  const snap = await db.collection('staff').get();
+  $('ncStaff').innerHTML = snap.docs.map(d=>`<option value="${esc(d.id)}">${esc(d.data().name)} (${esc(d.id)})</option>`).join('');
+}
+async function loadStaffList(){
+  const staffSnap = await db.collection('staff').get();
+  const clientSnap = await db.collection('clients').get();
+  const wSnap = await db.collection('withdrawals').get();
+  const adjSnap = await db.collection('adjustments').get();
+  const renewalSnap = await db.collection('renewals').get();
+  $('staffListBody').innerHTML = staffSnap.docs.map(s=>{
+    const sd=s.data(); const pct=sd.incomePercent||20;
+    const mine = clientSnap.docs.filter(c=>c.data().staffId===s.id);
+    const newIncome = mine.reduce((a,c)=>a+Number(c.data().price||0)*pct/100,0);
+    const renewalIncome = renewalSnap.docs.filter(r=>r.data().staffId===s.id).reduce((a,r)=>a+Number(r.data().price||0)*(pct/2)/100,0);
+    const income = newIncome + renewalIncome;
+    const withdrawn = wSnap.docs.filter(w=>w.data().staffId===s.id && w.data().status!=='rejected').reduce((a,w)=>a+Number(w.data().amount||0),0);
+    const adj = adjSnap.docs.filter(a=>a.data().staffId===s.id).reduce((a,x)=>a+Number(x.data().amount||0),0);
+    const balance = income-withdrawn+adj;
+    const thumb = sd.photoUrl ? `<img class="thumb" src="${esc(sd.photoUrl)}">` : '';
+    return `<div class="row" style="display:block"><div>${thumb}<b>${esc(sd.name)}</b> <span class="badge">${esc(s.id)}</span> — ${mine.length} client</div>
+      <div class="inline" style="margin-top:6px"><input type="number" value="${pct}" id="pct_${esc(s.id)}" style="width:70px">
+      <button class="secondary" onclick="changePercent('${esc(s.id)}', document.getElementById('pct_${esc(s.id)}').value)">Save %</button>
+      <button class="secondary" onclick="openStaffDetail('${esc(s.id)}')">View Details</button>
+      <button class="secondary" style="color:var(--danger);border-color:var(--danger)" onclick="disableStaff('${esc(s.id)}')">Disable</button></div>
+      <div class="muted" style="margin-top:4px">Total Earned: ₹${income.toFixed(0)} • Available Balance: <b>₹${balance.toFixed(0)}</b></div></div>`;
+  }).join('') || '<div class="muted">No staff yet</div>';
+}
+async function addClient(){
+  const first=$('ncFirst').value.trim(), last=$('ncLast').value.trim(), batch=$('ncBatch').value.trim(), days=$('ncDays').value,
+    price=$('ncPrice').value, date=$('ncDate').value, time=$('ncTime').value, staffId=$('ncStaff').value;
+  $('ncErr').classList.add('hidden');
+  if(!first||!batch||!days||!price||!date||!time||!staffId){ showErr('ncErr','Please fill all fields'); return; }
+  const name=(first+' '+last).trim();
+  try{
+    const staffSnap = await db.doc('staff/'+staffId).get();
+    const staffName = staffSnap.exists ? staffSnap.data().name : staffId;
+    await db.collection('clients').add({firstName:first,lastName:last,name,batch,days:Number(days),price:Number(price),date,time,staffId,staffName,createdAt:Date.now()});
+    ['ncFirst','ncLast','ncBatch','ncDays','ncPrice','ncDate','ncTime'].forEach(i=>$(i).value='');
+    loadClientList(); loadStaffList();
+  }catch(e){ showErr('ncErr','Failed: '+e.message); }
+}
+async function loadClientList(){
+  const snap = await db.collection('clients').get();
+  const extraMap = await getRenewalsByClient();
+  const now=Date.now(); const active=[], expired=[];
+  snap.docs.forEach(c=>{ const d=c.data(); const extra=extraMap[c.id]||0; const exp=expiryOf(d)+extra*86400000; (exp>now?active:expired).push({id:c.id,d,exp,extra}); });
+  const activeHtml = active.map(({id,d,exp,extra})=>`<div class="row" style="display:block"><div><b>${esc(d.name)}</b> ${d.clientId?'<span class="badge">ID: '+esc(d.clientId)+'</span>':''} — ${esc(d.batch)} (${esc(d.days)}${extra?'+'+extra+' renewed':''} days)</div>
+    <div class="muted">${esc(d.date)} ${esc(d.time)} • ₹${esc(d.price)} • Staff: ${esc(d.staffName)}</div>
+    <div class="muted countdown" data-exp="${exp}" style="color:var(--good);font-weight:600"></div>
+    <button class="secondary" style="color:var(--danger);border-color:var(--danger);margin-top:6px" onclick="disableClient('${id}')">Disable</button></div>`).join('') || '<div class="muted">No active clients yet</div>';
+  const expiredHtml = expired.length ? `<h2 style="margin-top:14px">Expired Members</h2>` + expired.map(({id,d,extra})=>`<div class="row" style="display:block;opacity:.65"><div><b>${esc(d.name)}</b> ${d.clientId?'<span class="badge">ID: '+esc(d.clientId)+'</span>':''} — ${esc(d.batch)} (${esc(d.days)}${extra?'+'+extra+' renewed':''} days)</div><div class="muted">Expired • Staff: ${esc(d.staffName)}</div>
+    <button class="secondary" style="color:var(--danger);border-color:var(--danger);margin-top:6px" onclick="disableClient('${id}')">Disable</button></div>`).join('') : '';
+  $('clientListBody').innerHTML = activeHtml + expiredHtml;
+  updateCountdowns();
+}
+async function disableClient(id){
+  if(!confirm('Disable this client? Their record will be permanently deleted and their phone number can be reused.')) return;
+  try{ await db.doc('clients/'+id).delete(); loadClientList(); loadStaffList(); }
+  catch(e){ alert('Failed: '+e.message); }
+}
+function gen11(){ let s=''; for(let i=0;i<11;i++) s+=Math.floor(Math.random()*10); return s; }
+function expiryOf(d){ return new Date(d.date+'T'+(d.time||'00:00')+':00').getTime() + Number(d.days)*86400000; }
+function fmtRemain(ms){
+  if(ms<=0) return 'Expired';
+  let s=Math.floor(ms/1000);
+  const dd=Math.floor(s/86400); s%=86400;
+  const hh=Math.floor(s/3600); s%=3600;
+  const mm=Math.floor(s/60); s%=60;
+  return dd+'d '+hh+'h '+mm+'m '+s+'s';
+}
+function updateCountdowns(){
+  document.querySelectorAll('.countdown').forEach(el=>{
+    const exp=Number(el.dataset.exp);
+    const rem=exp-Date.now();
+    el.textContent = rem>0 ? ('Expires in: '+fmtRemain(rem)) : 'Expired';
+  });
+}
+setInterval(updateCountdowns,1000);
+setInterval(()=>{
+  if(session && session.role==='admin' && $('adClients') && !$('adClients').classList.contains('hidden')) loadClientList();
+  if(session && session.role==='staff') loadMyClients();
+}, 30000);
+async function searchClient(){
+  const id = $('searchId').value.trim();
+  $('searchResult').innerHTML = '<div class="muted">Searching...</div>';
+  if(!id){ $('searchResult').innerHTML = '<div class="err">Please enter a Client ID</div>'; return; }
+  try{
+    const q = await db.collection('clients').where('clientId','==',id).limit(1).get();
+    if(q.empty){ $('searchResult').innerHTML = '<div class="err">No client found with this ID</div>'; return; }
+    const d = q.docs[0].data();
+    $('searchResult').innerHTML = `<div class="box"><b>${esc(d.name)}</b> <span class="badge">ID: ${esc(d.clientId)}</span>
+      <br>Address: ${esc(d.address||'-')}
+      <br>Phone: ${esc(d.phone||'-')}
+      <br>Course: ${esc(d.days)} days • ₹${esc(d.price)}
+      <br>Joined: ${esc(d.date)} ${esc(d.time)}
+      <br>Staff: ${esc(d.staffName)}</div>`;
+  }catch(e){ $('searchResult').innerHTML = '<div class="err">Search failed: '+esc(e.message)+'</div>'; }
+}
+async function loadRenewalRequests(){
+  const snap = await db.collection('renewalRequests').get();
+  const docs = snap.docs.filter(c=>c.data().status==='pending').sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $('renewalsBody').innerHTML = docs.map(c=>{
+    const d=c.data(); const s=d.snapshot||{};
+    return `<div class="box"><b>${esc(d.clientName)}</b> <span class="badge">ID: ${esc(d.clientId)}</span><br>
+      Requesting: ${esc(d.requestedDays)} more days (₹${esc(d.requestedPrice)})<br>
+      Requested by: ${esc(d.staffName)}
+      <div class="muted" style="margin-top:6px">Previous record — Phone: ${esc(s.phone||'-')} • Address: ${esc(s.address||'-')} • Course: ${esc(s.batch||'-')} • Original: ${esc(s.days||'-')} days, ₹${esc(s.price||'-')} • Joined: ${esc(s.date||'-')} ${esc(s.time||'-')} • Originally referred by: ${esc(s.staffName||'-')}</div>
+      <div class="inline" style="margin-top:8px"><button onclick="approveRenewal('${c.id}')">Approve</button><button class="secondary" onclick="rejectRenewal('${c.id}')">Reject</button></div></div>`;
+  }).join('') || '<div class="muted">No pending renewal requests</div>';
+}
+async function approveRenewal(reqId){
+  const ref = db.doc('renewalRequests/'+reqId);
+  const snap = await ref.get();
+  if(!snap.exists || snap.data().status!=='pending') return;
+  const d = snap.data();
+  await db.collection('renewals').add({clientDocId:d.clientDocId, clientId:d.clientId, days:d.requestedDays, price:d.requestedPrice, staffId:d.staffId, staffName:d.staffName, createdAt:Date.now()});
+  await ref.update({status:'approved'});
+  loadRenewalRequests(); loadClientList(); loadStaffList();
+}
+async function rejectRenewal(reqId){ await db.doc('renewalRequests/'+reqId).update({status:'rejected'}); loadRenewalRequests(); }
+async function getRenewalsByClient(){
+  const snap = await db.collection('renewals').get();
+  const map = {};
+  snap.docs.forEach(r=>{ const d=r.data(); map[d.clientDocId] = (map[d.clientDocId]||0) + Number(d.days||0); });
+  return map;
+}
+async function getStaffIncome(staffId, pct){
+  const csnap = await db.collection('clients').get();
+  const newIncome = csnap.docs.filter(c=>c.data().staffId===staffId).reduce((a,c)=>a+Number(c.data().price||0)*pct/100,0);
+  const rsnap = await db.collection('renewals').get();
+  const renewalIncome = rsnap.docs.filter(r=>r.data().staffId===staffId).reduce((a,r)=>a+Number(r.data().price||0)*(pct/2)/100,0);
+  return newIncome + renewalIncome;
+}
+async function loadRequests(){
+  const snap = await db.collection('requests').get();
+  const docs = snap.docs.filter(c=>c.data().status==='pending').sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $('requestsBody').innerHTML = docs.map(c=>{
+    const d=c.data();
+    return `<div class="box"><b>${esc(d.name)}</b><br>Address: ${esc(d.address||'-')}<br>Phone: ${esc(d.phone)}<br>Days: ${esc(d.days)} • Price: ₹${Number(d.days)*100}<br>Staff: ${esc(d.staffName)}
+      <div class="inline" style="margin-top:8px"><button onclick="approveRequest('${c.id}')">Approve</button><button class="secondary" onclick="rejectRequest('${c.id}')">Reject</button></div></div>`;
+  }).join('') || '<div class="muted">No pending requests</div>';
+}
+async function approveRequest(reqId){
+  const ref = db.doc('requests/'+reqId);
+  const snap = await ref.get();
+  if(!snap.exists || snap.data().status!=='pending') return;
+  const d = snap.data();
+  let clientId, dup;
+  do{ clientId=gen11(); dup = !(await db.collection('clients').where('clientId','==',clientId).limit(1).get()).empty; }while(dup);
+  const now=new Date(), date=now.toISOString().slice(0,10), time=now.toTimeString().slice(0,5);
+  await db.collection('clients').add({clientId,name:d.name,address:d.address,phone:d.phone,batch:'Membership',days:Number(d.days),price:Number(d.days)*100,date,time,staffId:d.staffId,staffName:d.staffName,createdAt:Date.now()});
+  await ref.update({status:'approved',clientId});
+  loadRequests(); loadClientList(); loadStaffList();
+}
+async function rejectRequest(reqId){
+  await db.doc('requests/'+reqId).update({status:'rejected'});
+  loadRequests();
+}
+async function loadWithdrawals(){
+  const wsnap = await db.collection('withdrawals').get();
+  const docs = wsnap.docs.filter(w=>w.data().status==='pending').sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $('withdrawalsBody').innerHTML = docs.map(w=>{
+    const d=w.data();
+    const qr = d.qrUrl ? `<br><img src="${esc(d.qrUrl)}" style="max-width:120px;border-radius:8px;margin-top:6px">` : '';
+    const upi = d.upiId ? `UPI ID: <b>${esc(d.upiId)}</b>` : '';
+    return `<div class="box"><b>${esc(d.staffName)}</b> — Request: ₹${esc(d.amount)}<br>${upi}${qr}
+      <div class="inline" style="margin-top:8px"><button onclick="approveWithdrawal('${w.id}')">Paid / Approve</button><button class="secondary" onclick="rejectWithdrawal('${w.id}')">Reject</button></div></div>`;
+  }).join('') || '<div class="muted">No pending withdrawals</div>';
+}
+async function approveWithdrawal(id){ await db.doc('withdrawals/'+id).update({status:'approved'}); loadWithdrawals(); loadStaffList(); }
+async function rejectWithdrawal(id){ await db.doc('withdrawals/'+id).update({status:'rejected'}); loadWithdrawals(); loadStaffList(); }
+async function loadDemos(){
+  const snap = await db.collection('demoRequests').get();
+  const docs = snap.docs.filter(c=>c.data().status==='pending').sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $('demosBody').innerHTML = docs.map(c=>{
+    const d=c.data();
+    return `<div class="box"><b>${esc(d.name)}</b><br>Phone: ${esc(d.phone)}<br>Address: ${esc(d.address||'-')}<br>Demo: ${esc(d.days)} day<br>Staff: ${esc(d.staffName)}
+      <div class="inline" style="margin-top:8px"><button onclick="approveDemo('${c.id}')">Approve</button><button class="secondary" onclick="rejectDemo('${c.id}')">Reject</button></div></div>`;
+  }).join('') || '<div class="muted">No pending demo requests</div>';
+}
+async function approveDemo(id){ await db.doc('demoRequests/'+id).update({status:'approved'}); loadDemos(); }
+async function rejectDemo(id){ await db.doc('demoRequests/'+id).update({status:'rejected'}); loadDemos(); }
+async function getStaffFinance(staffId, percent){
+  const income = await getStaffIncome(staffId, percent);
+  const wsnap = await db.collection('withdrawals').get();
+  const withdrawn = wsnap.docs.filter(w=>w.data().staffId===staffId && w.data().status!=='rejected').reduce((a,w)=>a+Number(w.data().amount||0),0);
+  const asnap = await db.collection('adjustments').get();
+  const adj = asnap.docs.filter(a=>a.data().staffId===staffId).reduce((a,x)=>a+Number(x.data().amount||0),0);
+  return {income, withdrawn, adj, balance: income-withdrawn+adj};
+}
+let rnTarget = null;
+async function searchForRenewal(){
+  const id = $('rnSearchId').value.trim();
+  $('rnSearchResult').innerHTML = '<div class="muted">Searching...</div>';
+  rnTarget = null;
+  if(!id){ $('rnSearchResult').innerHTML = '<div class="err">Please enter a Client ID</div>'; return; }
+  try{
+    const q = await db.collection('clients').where('clientId','==',id).limit(1).get();
+    if(q.empty){ $('rnSearchResult').innerHTML = '<div class="err">No client found with this ID</div>'; return; }
+    const doc = q.docs[0];
+    rnTarget = {docId:doc.id, data:doc.data()};
+    const d = rnTarget.data;
+    $('rnSearchResult').innerHTML = `<div class="box"><b>${esc(d.name)}</b> <span class="badge">ID: ${esc(d.clientId)}</span><br>
+      Phone: ${esc(d.phone||'-')}<br>Course: ${esc(d.batch)} (${esc(d.days)} days, ₹${esc(d.price)})<br>
+      <label>Renewal Days</label><input id="rnDays" type="number">
+      <button id="btnSubmitRenewal" style="margin-top:8px">Request Renewal</button>
+      <div class="err hidden" id="rnErr"></div></div>`;
+    $('btnSubmitRenewal').onclick=submitRenewalRequest;
+  }catch(e){ $('rnSearchResult').innerHTML = '<div class="err">Search failed: '+esc(e.message)+'</div>'; }
+}
+async function submitRenewalRequest(){
+  $('rnErr').classList.add('hidden');
+  const days = Number($('rnDays').value);
+  if(!rnTarget){ showErr('rnErr','Please search for a client first'); return; }
+  if(!days || days<1){ showErr('rnErr','Please enter valid renewal days'); return; }
+  try{
+    await db.collection('renewalRequests').add({
+      clientDocId: rnTarget.docId, clientId: rnTarget.data.clientId, clientName: rnTarget.data.name,
+      requestedDays: days, requestedPrice: days*100,
+      staffId: session.id, staffName: session.name, status:'pending',
+      snapshot: rnTarget.data, createdAt: Date.now()
+    });
+    $('rnSearchResult').innerHTML = '<div class="muted">Renewal request sent — waiting for admin approval.</div>';
+    rnTarget = null;
+  }catch(e){ showErr('rnErr','Failed: '+e.message); }
+}
+async function submitRequest(){
+  const first=$('amFirst').value.trim(), last=$('amLast').value.trim(), addr=$('amAddr').value.trim(),
+    cc=$('amCc').value, phone=$('amPhone').value.trim(), days=$('amDays').value;
+  $('amErr').classList.add('hidden');
+  if(!first||!phone||!days){ showErr('amErr','Please enter First Name, Phone and Days'); return; }
+  if(phone.length!==10){ showErr('amErr','Phone number must be exactly 10 digits'); return; }
+  const name=(first+' '+last).trim();
+  try{
+    await db.collection('requests').add({firstName:first,lastName:last,name,address:addr,phone:cc+' '+phone,days:Number(days),staffId:session.id,staffName:session.name,status:'pending',clientId:null,createdAt:Date.now()});
+    $('amFirst').value='';$('amLast').value='';$('amAddr').value='';$('amPhone').value='';$('amDays').value='';
+    loadMyRequests();
+  }catch(e){ showErr('amErr','Failed: '+e.message); }
+}
+async function loadMyRequests(){
+  const snap = await db.collection('requests').get();
+  const mine = snap.docs.filter(d=>d.data().staffId===session.id).sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $('myRequestsBody').innerHTML = mine.map(c=>{
+    const r=c.data();
+    const tag = r.status==='pending'?'Pending (awaiting admin approval)':r.status==='approved'?('Approved — ID: '+esc(r.clientId)):'Rejected';
+    return `<div class="row" style="display:block"><div><b>${esc(r.name)}</b> — ${esc(r.days)} days</div><div class="muted">${tag}</div></div>`;
+  }).join('') || '<div class="muted">No requests yet</div>';
+}
+async function submitWithdrawal(){
+  $('wErr').classList.add('hidden');
+  const amt = Number($('wAmt').value);
+  const upi = $('wUpi').value.trim();
+  const file = $('wQr').files[0];
+  if(!amt || amt<1 || amt>10000){ showErr('wErr','Amount must be between ₹1 and ₹10000'); return; }
+  if(!upi && !file){ showErr('wErr','Please provide either a UPI ID or a QR image'); return; }
+  const fin = await getStaffFinance(session.id, session.percent);
+  if(amt > fin.balance){ showErr('wErr','Insufficient balance — request rejected'); return; }
+  try{
+    let qrAssetId=null, qrUrl=null;
+    if(file){ const r = await uploadFile(file,'withdrawal-qr'); qrAssetId=r.id; qrUrl=r.url; }
+    await db.collection('withdrawals').add({staffId:session.id,staffName:session.name,amount:amt,upiId:upi||null,qrAssetId,qrUrl,status:'pending',createdAt:Date.now()});
+    $('wAmt').value='';$('wUpi').value='';$('wQr').value='';
+    $('withdrawForm').classList.add('hidden');
+    showStaff();
+  }catch(e){ showErr('wErr','Failed: '+e.message); }
+}
+async function loadMyWithdrawals(){
+  const snap = await db.collection('withdrawals').get();
+  const mine = snap.docs.filter(w=>w.data().staffId===session.id && w.data().status==='pending').sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $('myWithdrawalsBody').innerHTML = mine.map(w=>{
+    const d=w.data();
+    return `<div class="row"><span>₹${esc(d.amount)}</span><span class="muted">Processing</span></div>`;
+  }).join('') || '<div class="muted">No pending withdrawals</div>';
+}
+async function loadMyWithdrawTab(t){
+  document.querySelectorAll('#stWithdrawTabs .tab').forEach(el=>el.classList.toggle('active',el.dataset.wrt===t));
+  ['wrRequest','wrIncome','wrCompleted','wrRejected'].forEach(x=>$(x).classList.toggle('hidden',x!==t));
+  if(t==='wrIncome'){
+    const snap = await db.collection('clients').get();
+    const mine = snap.docs.filter(c=>c.data().staffId===session.id);
+    const rows = mine.map(c=>{
+      const d=c.data(); const inc=Number(d.price||0)*session.percent/100;
+      return {label:esc(d.name)+' (new member)', date:d.date, createdAt:d.createdAt||0, inc};
+    });
+    const rsnap = await db.collection('renewals').get();
+    const myRenewals = rsnap.docs.filter(r=>r.data().staffId===session.id);
+    myRenewals.forEach(r=>{
+      const x=r.data(); const inc=Number(x.price||0)*(session.percent/2)/100;
+      rows.push({label:'Renewal — ID '+esc(x.clientId), date:new Date(x.createdAt).toLocaleDateString(), createdAt:x.createdAt||0, inc});
+    });
+    rows.sort((a,b)=>b.createdAt-a.createdAt);
+    $('wrIncomeBody').innerHTML = rows.map(r=>`<div class="row"><span>${r.label} — ${esc(r.date)}</span><span>+₹${r.inc.toFixed(0)}</span></div>`).join('') || '<div class="muted">No income yet</div>';
+  }
+  if(t==='wrCompleted' || t==='wrRejected'){
+    const status = t==='wrCompleted' ? 'approved' : 'rejected';
+    const bodyId = t==='wrCompleted' ? 'wrCompletedBody' : 'wrRejectedBody';
+    const snap = await db.collection('withdrawals').get();
+    const mine = snap.docs.filter(w=>w.data().staffId===session.id && w.data().status===status).sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+    $(bodyId).innerHTML = mine.map(w=>{
+      const d=w.data();
+      return `<div class="row"><span>₹${esc(d.amount)}</span><span class="muted">${new Date(d.createdAt).toLocaleDateString()}</span></div>`;
+    }).join('') || `<div class="muted">No ${status} withdrawals yet</div>`;
+  }
+}
+async function submitDemoRequest(){
+  $('rdErr').classList.add('hidden');
+  const first=$('rdFirst').value.trim(), last=$('rdLast').value.trim(), cc=$('rdCc').value, phone=$('rdPhone').value.trim(), addr=$('rdAddr').value.trim();
+  if(!first||!phone){ showErr('rdErr','Please enter First Name and Phone'); return; }
+  if(phone.length!==10){ showErr('rdErr','Phone number must be exactly 10 digits'); return; }
+  const name=(first+' '+last).trim();
+  try{
+    await db.collection('demoRequests').add({firstName:first,lastName:last,name,phone:cc+' '+phone,address:addr,days:1,staffId:session.id,staffName:session.name,status:'pending',createdAt:Date.now()});
+    $('rdFirst').value='';$('rdLast').value='';$('rdPhone').value='';$('rdAddr').value='';
+    loadMyDemos();
+  }catch(e){ showErr('rdErr','Failed: '+e.message); }
+}
+async function loadMyDemos(){
+  const snap = await db.collection('demoRequests').get();
+  const mine = snap.docs.filter(d=>d.data().staffId===session.id).sort((a,b)=>(b.data().createdAt||0)-(a.data().createdAt||0));
+  $('myDemosBody').innerHTML = mine.map(c=>{
+    const r=c.data();
+    const tag = r.status==='pending'?'Pending (awaiting admin approval)':r.status==='approved'?'Approved':'Rejected';
+    return `<div class="row"><span>${esc(r.name)}</span><span class="muted">${tag}</span></div>`;
+  }).join('') || '<div class="muted">No demo requests yet</div>';
+}
+async function showStaff(){
+  $('loginView').classList.add('hidden'); $('staffView').classList.remove('hidden');
+  switchStaffTab('stHome');
+  $('staffTitle').textContent = session.name;
+  const picHtml = session.photo ? `<img src="${esc(session.photo)}">` : esc(session.name.trim().charAt(0).toUpperCase());
+  const aboutHtml = `ID: <b>${esc(session.id)}</b> &nbsp; Phone: ${esc(session.phone||'-')} &nbsp; Address: ${esc(session.address||'-')} &nbsp; Income %: <b>${esc(session.percent)}%</b>`;
+  $('staffPic').innerHTML = picHtml; $('staffAbout').innerHTML = aboutHtml;
+  $('stPicBig').innerHTML = picHtml; $('staffAboutFull').innerHTML = aboutHtml;
+  $('myPercentLabel').textContent = 'Total Income ('+session.percent+'%)';
+  loadMyRequests();
+  loadMyWithdrawals();
+  loadMyDemos();
+  const fin0 = await getStaffFinance(session.id, session.percent);
+  $('balAmt').textContent = '₹'+fin0.balance.toFixed(0);
+  loadMyClients();
+}
+async function loadMyClients(){
+  if(!session || session.role!=='staff') return;
+  const snap = await db.collection('clients').get();
+  const mine = snap.docs.filter(c=>c.data().staffId===session.id);
+  const extraMap = await getRenewalsByClient();
+  const now=Date.now(); const active=[], expired=[];
+  mine.forEach(c=>{ const d=c.data(); const extra=extraMap[c.id]||0; const exp=expiryOf(d)+extra*86400000; const inc=Number(d.price||0)*session.percent/100; if(exp>now){ active.push({d,exp,inc,extra}); } else expired.push({d,inc,extra}); });
+  $('myClientsBody').innerHTML = active.map(({d,exp,inc,extra})=>`<div class="row" style="display:block"><div><b>${esc(d.name)}</b> ${d.clientId?'<span class="badge">ID: '+esc(d.clientId)+'</span>':''} — ${esc(d.batch)} (${esc(d.days)}${extra?'+'+extra+' renewed':''} days)</div>
+    <div class="muted">${esc(d.date)} ${esc(d.time)} • My income: ₹${inc.toFixed(0)}</div>
+    <div class="muted countdown" data-exp="${exp}" style="color:var(--good);font-weight:600"></div></div>`).join('') || '<div class="muted">No active clients yet</div>';
+  $('myExpiredBody').innerHTML = expired.map(({d,inc,extra})=>`<div class="row" style="display:block;opacity:.65"><div><b>${esc(d.name)}</b> ${d.clientId?'<span class="badge">ID: '+esc(d.clientId)+'</span>':''} — ${esc(d.batch)} (${esc(d.days)}${extra?'+'+extra+' renewed':''} days)</div><div class="muted">Expired — income earned: ₹${inc.toFixed(0)} • Search its Client ID under Add Member to renew</div></div>`).join('') || '<div class="muted">No expired members</div>';
+  const total = await getStaffIncome(session.id, session.percent);
+  $('myTotal').textContent = '₹'+total.toFixed(0);
+  updateCountdowns();
+}
+init();
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('service-worker.js').catch(()=>{}); }); }
+</script>
+</body>
+</html>
