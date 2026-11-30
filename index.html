@@ -98,23 +98,7 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
     <label>Phone</label><input id="nsPhone">
     <label>Address</label><input id="nsAddr">
     <label>Income % (default 20)</label><input id="nsPercent" type="number" value="20">
-    <label>Photo</label>
-    <div class="inline">
-      <input id="nsPhoto" type="file" accept="image/*">
-      <button type="button" class="secondary" id="btnOpenCamera" style="width:auto">📷 Camera</button>
-    </div>
-    <div id="cameraBox" class="hidden" style="margin-top:8px">
-      <video id="camVideo" autoplay playsinline muted style="width:100%;border-radius:14px;background:#000"></video>
-      <div class="inline" style="margin-top:6px">
-        <button type="button" id="btnCapture">Capture</button>
-        <button type="button" class="secondary" id="btnCloseCam">Cancel</button>
-      </div>
-    </div>
-    <canvas id="camCanvas" style="display:none"></canvas>
-    <div id="capturedPreview" class="hidden" style="margin-top:8px">
-      <img id="capturedImg" style="width:70px;height:70px;border-radius:50%;object-fit:cover">
-      <span class="muted">Photo captured ✓</span>
-    </div>
+    <label>Photo</label><input id="nsPhoto" type="file" accept="image/*">
     <button id="btnAddStaff">Generate ID &amp; Add Staff</button>
     <div class="err hidden" id="nsErr"></div>
     <div class="box hidden" id="nsResult"></div>
@@ -264,13 +248,6 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
 </div>
 
 </div>
-
-<div id="staffDetailModal" class="hidden" style="position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto">
-  <div class="wrap">
-    <div class="topbar"><h1>Staff Details</h1><button class="secondary" id="btnCloseStaffDetail">Close</button></div>
-    <div id="staffDetailBody"></div>
-  </div>
-</div>
 <!-- STEP 1: Firebase SDKs (compat version — same API shape as before) -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -288,35 +265,11 @@ firebase.initializeApp(firebaseConfig);
 const fsdb = firebase.firestore();
 const fstorage = firebase.storage();
 async function uploadFile(file, folder){
-  const safeName = (file.name || 'photo.jpg').replace(/[^a-zA-Z0-9_.]/g,'_');
-  const path = folder+'/'+Date.now()+'_'+safeName;
+  const path = folder+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9_.]/g,'_');
   const ref = fstorage.ref().child(path);
   await ref.put(file);
   const url = await ref.getDownloadURL();
   return {id:path, url};
-}
-let capturedBlob = null, camStream = null;
-async function openCamera(){
-  try{
-    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
-    document.getElementById('camVideo').srcObject = camStream;
-    document.getElementById('cameraBox').classList.remove('hidden');
-  }catch(e){ alert('Camera access failed: '+e.message); }
-}
-function closeCamera(){
-  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
-  document.getElementById('cameraBox').classList.add('hidden');
-}
-function captureCamPhoto(){
-  const v=document.getElementById('camVideo'), c=document.getElementById('camCanvas');
-  c.width=v.videoWidth||480; c.height=v.videoHeight||480;
-  c.getContext('2d').drawImage(v,0,0,c.width,c.height);
-  c.toBlob(blob=>{
-    capturedBlob = blob;
-    document.getElementById('capturedImg').src = URL.createObjectURL(blob);
-    document.getElementById('capturedPreview').classList.remove('hidden');
-    closeCamera();
-  }, 'image/jpeg', 0.9);
 }
 </script>
 <script>
@@ -367,4 +320,36 @@ async function changeAdminPassword(){
 }
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
-const CC=[["+91","India"],["+1","USA/Canada"],["+44","UK"],["+61","Australia"],["+971","UAE"],["+966","Saudi Arabia"],["+974","Qatar"],["+973","Bahrain"],["+965","Kuwait"],["+968","Oman"],["+65","Singapore"],["+60","Malaysia"],["+62","Indonesia"],["+63","Philippines"],["+66","Thailand"],["+84","Vietnam"],["+86","China"],["+81","Japan"],["+82","South Korea"],["+92","Pakistan"],["+880","Bangladesh"],["+94","Sri Lanka"],["+977","Nepal"],["+975","Bhutan"],["+95","Myanmar"],["+93","Afghanistan"],["+98","Iran"],["+964","Iraq"],["+90","Turkey"],["+20","Egypt"],["+27","South Africa"],["+234","Nigeria"],["+254","Kenya"],["+233","Ghana"],["+212","Morocco"],["+33","France"],["+49","Germany"],["+39","Italy"],["+34","Spain"],["+31","Netherlands"],["+41","Switzerland"],["+32","Belgium"],["+46","Sweden"],["+47","Norway"],["+45","Denmark"],["+358","Finland"],["+48","Poland"],["+351","Portugal"],["+353","Ireland"],["+30","Gree
+const CC=[["+91","India"],["+1","USA/Canada"],["+44","UK"],["+61","Australia"],["+971","UAE"],["+966","Saudi Arabia"],["+974","Qatar"],["+973","Bahrain"],["+965","Kuwait"],["+968","Oman"],["+65","Singapore"],["+60","Malaysia"],["+62","Indonesia"],["+63","Philippines"],["+66","Thailand"],["+84","Vietnam"],["+86","China"],["+81","Japan"],["+82","South Korea"],["+92","Pakistan"],["+880","Bangladesh"],["+94","Sri Lanka"],["+977","Nepal"],["+975","Bhutan"],["+95","Myanmar"],["+93","Afghanistan"],["+98","Iran"],["+964","Iraq"],["+90","Turkey"],["+20","Egypt"],["+27","South Africa"],["+234","Nigeria"],["+254","Kenya"],["+233","Ghana"],["+212","Morocco"],["+33","France"],["+49","Germany"],["+39","Italy"],["+34","Spain"],["+31","Netherlands"],["+41","Switzerland"],["+32","Belgium"],["+46","Sweden"],["+47","Norway"],["+45","Denmark"],["+358","Finland"],["+48","Poland"],["+351","Portugal"],["+353","Ireland"],["+30","Greece"],["+36","Hungary"],["+420","Czech Republic"],["+43","Austria"],["+7","Russia"],["+380","Ukraine"],["+55","Brazil"],["+52","Mexico"],["+54","Argentina"],["+56","Chile"],["+57","Colombia"],["+51","Peru"],["+64","New Zealand"],["+972","Israel"],["+961","Lebanon"],["+962","Jordan"]];
+function populateCC(id){ const el=$(id); el.innerHTML=CC.map(c=>`<option value="${c[0]}">${c[0]} ${c[1]}</option>`).join(''); el.value='+91'; }
+function limitDigits(id,n){ $(id).oninput=()=>{ $(id).value=$(id).value.replace(/\D/g,'').slice(0,n); }; }
+function showErr(id,msg){const e=$(id);e.textContent=msg;e.classList.remove('hidden');}
+
+async function init(){
+  db = fsdb;
+  $('tabAdmin').onclick=()=>{$('tabAdmin').classList.add('active');$('tabStaff').classList.remove('active');role='admin';};
+  $('tabStaff').onclick=()=>{$('tabStaff').classList.add('active');$('tabAdmin').classList.remove('active');role='staff';};
+  $('btnLogin').onclick=doLogin;
+  $('btnLogoutA').onclick=logout;
+  $('btnLogoutS').onclick=logout;
+  $('btnAddStaff').onclick=addStaff;
+  $('btnAddClient').onclick=addClient;
+  $('btnSearch').onclick=searchClient;
+  $('ncDays').oninput=()=>{ $('ncPrice').value = (Number($('ncDays').value)||0)*100; };
+  $('btnChangePass').onclick=changePassword;
+  $('btnAccessKey').onclick=submitRequest;
+  $('btnShowWithdraw').onclick=()=>$('withdrawForm').classList.toggle('hidden');
+  $('btnSubmitWithdraw').onclick=submitWithdrawal;
+  $('btnRequestDemo').onclick=submitDemoRequest;
+  populateCC('amCc'); populateCC('rdCc');
+  limitDigits('amPhone',10); limitDigits('rdPhone',10);
+  document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>switchStaffTab(b.dataset.st));
+  $('btnLight').onclick=()=>setTheme('light'); $('btnDark').onclick=()=>setTheme('dark');
+  $('aBtnLight').onclick=()=>setTheme('light'); $('aBtnDark').onclick=()=>setTheme('dark');
+  $('aBtnChangePass').onclick=changeAdminPassword;
+  document.querySelectorAll('#adminView .tab').forEach(t=>t.onclick=()=>switchAdminTab(t.dataset.t));
+}
+
+async function doLogin(){
+  if(!db){ showErr('loginErr','App is not ready yet, please try again.'); return; }
+  const id=$('loginId').value.trim(), pass=$('loginPass').value
