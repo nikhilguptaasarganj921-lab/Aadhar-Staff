@@ -31,6 +31,9 @@ h2{font-size:1rem;margin:0 0 8px}
 .pic{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;margin-bottom:8px;overflow:hidden;font-size:1.3rem}
 .pic img{width:100%;height:100%;object-fit:cover}
 .thumb{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+.pwdwrap{position:relative}
+.pwdwrap input{padding-right:42px}
+.pwdtoggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;box-shadow:none;width:auto;padding:6px;margin:0;font-size:1.05rem;cursor:pointer;color:var(--muted)}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accent2);color:#fff;font-size:.7rem}
 .inline{display:flex;gap:6px;align-items:center}
 .inline input{flex:1}
@@ -72,10 +75,36 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <div class="tab" id="tabStaff">Staff</div>
     </div>
     <label>ID</label><input id="loginId">
-    <label>Password</label><input id="loginPass" type="password">
+    <label>Password</label>
+    <div class="pwdwrap"><input id="loginPass" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('loginPass',this)">👁️</button></div>
     <button id="btnLogin">Login</button>
     <div class="err hidden" id="loginErr"></div>
     <div class="muted" id="loginHint" style="margin-top:8px"></div>
+    <button type="button" class="secondary" id="linkForgot" style="margin-top:10px;width:100%">Forgot password?</button>
+  </div>
+</div>
+
+<div id="forgotView" class="hidden">
+  <div class="card">
+    <h1>Forgot Password</h1>
+    <div id="fpStep1" style="margin-top:10px">
+      <div class="muted" id="fpRoleNote"></div>
+      <label>ID, Phone number or Email</label><input id="fpIdentifier">
+      <button id="btnFpSend">Send OTP to my email</button>
+    </div>
+    <div id="fpStep2" class="hidden" style="margin-top:10px">
+      <div class="muted" id="fpSentNote"></div>
+      <label>4-digit OTP</label><input id="fpOtp" inputmode="numeric" maxlength="4">
+      <label>New Password</label>
+      <div class="pwdwrap"><input id="fpNewPass" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('fpNewPass',this)">👁️</button></div>
+      <label>Confirm New Password</label>
+      <div class="pwdwrap"><input id="fpNewPass2" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('fpNewPass2',this)">👁️</button></div>
+      <button id="btnFpReset">Set New Password</button>
+      <button type="button" class="secondary" id="btnFpResend" style="margin-top:8px;width:100%">Resend OTP</button>
+    </div>
+    <div class="err hidden" id="fpErr"></div>
+    <div class="muted hidden" id="fpOk" style="color:var(--good)"></div>
+    <button type="button" class="secondary" id="btnFpBack" style="margin-top:10px;width:100%">Back to Login</button>
   </div>
 </div>
 
@@ -89,6 +118,7 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <label>Phone</label><input id="nsPhone">
       <label>Address</label><input id="nsAddr">
       <label>Income % (default 20)</label><input id="nsPercent" type="number" value="20">
+      <label>Email (for password reset OTP)</label><input id="nsEmail" type="email">
       <label>Photo</label>
       <div class="inline">
         <input id="nsPhoto" type="file" accept="image/*">
@@ -161,6 +191,7 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <div class="pic" id="aPic">A</div>
       <label>Name</label><input id="aName">
       <label>Phone</label><input id="aPhone">
+      <label>Email (used for password reset OTP)</label><input id="aEmail" type="email">
       <label>Photo</label><input id="aPhotoFile" type="file" accept="image/*">
       <button id="aBtnSaveProfile">Save Profile</button>
       <div class="err hidden" id="aProfileErr"></div>
@@ -174,6 +205,7 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <label>Name</label><input id="naName">
       <label>Phone</label><input id="naPhone">
       <label>Profit % (share of profit left after staff commission)</label><input id="naPercent" type="number" value="50">
+      <label>Email (for password reset OTP)</label><input id="naEmail" type="email">
       <button id="btnAddAdmin">Generate ID &amp; Add Admin</button>
       <div class="err hidden" id="naErr"></div>
       <div class="box hidden" id="naResult"></div>
@@ -189,8 +221,10 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
     </div>
     <div class="card">
       <h2>Change Password</h2>
-      <label>Current Password</label><input id="aOldPass" type="password">
-      <label>New Password</label><input id="aNewPass" type="password">
+      <label>Current Password</label>
+      <div class="pwdwrap"><input id="aOldPass" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('aOldPass',this)">👁️</button></div>
+      <label>New Password</label>
+      <div class="pwdwrap"><input id="aNewPass" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('aNewPass',this)">👁️</button></div>
       <button id="aBtnChangePass">Update Password</button>
       <div class="err hidden" id="aPassErr"></div>
     </div>
@@ -293,13 +327,22 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <div id="staffAboutFull" class="muted"></div>
     </div>
     <div class="card">
+      <h2>My Email</h2>
+      <div class="muted">Used to send you an OTP if you forget your password.</div>
+      <label>Email</label><input id="stEmail" type="email">
+      <button id="btnSaveStEmail">Save Email</button>
+      <div class="err hidden" id="stEmailErr"></div>
+    </div>
+    <div class="card">
       <h2>Theme</h2>
       <div class="inline"><button class="secondary" id="btnLight">Light</button><button class="secondary" id="btnDark">Dark</button></div>
     </div>
     <div class="card">
       <h2>Change Password</h2>
-      <label>Current Password</label><input id="oldPass" type="password">
-      <label>New Password</label><input id="newPass" type="password">
+      <label>Current Password</label>
+      <div class="pwdwrap"><input id="oldPass" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('oldPass',this)">👁️</button></div>
+      <label>New Password</label>
+      <div class="pwdwrap"><input id="newPass" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('newPass',this)">👁️</button></div>
       <button id="btnChangePass">Update Password</button>
       <div class="err hidden" id="passErr"></div>
     </div>
@@ -391,6 +434,11 @@ function captureCamPhoto(){
 </script>
 <script>
 let db=null, role='admin', session=null;
+function togglePwd(id, btn){
+  const el = document.getElementById(id);
+  if(el.type==='password'){ el.type='text'; btn.textContent='🙈'; }
+  else { el.type='password'; btn.textContent='👁️'; }
+}
 function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try{ localStorage.setItem('theme',t); }catch(e){} }
 (function(){ try{ const t=localStorage.getItem('theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){} })();
 function switchStaffTab(t){
@@ -400,23 +448,24 @@ function switchStaffTab(t){
 }
 /* STEP 3: After you deploy (e.g. to Firebase Hosting), put your live URL here */
 const APP_LINK='https://PASTE-YOUR-DEPLOYED-URL.web.app';
+/* EmailJS (free, 200 emails/month) is used to email the 4-digit OTP. Paste your own values from emailjs.com */
+const EMAILJS_SERVICE_ID='PASTE_SERVICE_ID';
+const EMAILJS_TEMPLATE_ID='PASTE_TEMPLATE_ID';
+const EMAILJS_PUBLIC_KEY='PASTE_PUBLIC_KEY';
 async function loadAdminAbout(){
   $('shareLink').textContent=APP_LINK;
-  try{
-    const snap=await db.doc('settings/admin').get();
-    const d=snap.exists?snap.data():{};
-    $('aName').value=d.name||''; $('aPhone').value=d.phone||'';
-    $('aPic').innerHTML = d.photoUrl ? `<img src="${esc(d.photoUrl)}">` : 'A';
-  }catch(e){}
+  $('aName').value=session.name||''; $('aPhone').value=session.phone||''; $('aEmail').value=session.email||'';
+  $('aPic').innerHTML = session.photo ? `<img src="${esc(session.photo)}">` : 'A';
 }
 async function saveAdminProfile(){
   $('aProfileErr').classList.add('hidden');
-  const name=$('aName').value.trim(), phone=$('aPhone').value.trim();
+  const name=$('aName').value.trim(), phone=$('aPhone').value.trim(), email=$('aEmail').value.trim().toLowerCase();
   const file=$('aPhotoFile').files[0];
   try{
-    const data={name,phone};
+    const data={name,phone,email};
     if(file){ const r=await uploadFile(file,'admin-photos'); data.photoUrl=r.url; data.photoAssetId=r.id; }
-    await db.doc('settings/admin').update(data);
+    await db.doc('admins/'+session.docId).update(data);
+    session.name=name; session.phone=phone; session.email=email; if(data.photoUrl) session.photo=data.photoUrl;
     $('aPhotoFile').value='';
     loadAdminAbout();
   }catch(e){ showErr('aProfileErr','Failed: '+e.message); }
@@ -430,11 +479,51 @@ async function changeAdminPassword(){
   const op=$('aOldPass').value, np=$('aNewPass').value;
   if(!op||!np){ showErr('aPassErr','Please fill both fields'); return; }
   try{
-    const snap=await db.doc('settings/admin').get();
+    const snap=await db.doc('admins/'+session.docId).get();
     if(!snap.exists || snap.data().password!==op){ showErr('aPassErr','Current password is incorrect'); return; }
-    await db.doc('settings/admin').update({password:np});
+    await db.doc('admins/'+session.docId).update({password:np});
     $('aOldPass').value='';$('aNewPass').value='';
   }catch(e){ showErr('aPassErr','Failed: '+e.message); }
+}
+async function loadAdmins(){
+  const snap = await db.collection('admins').get();
+  const clientSnap = await db.collection('clients').get();
+  const staffSnap = await db.collection('staff').get();
+  const staffPctMap = {}; staffSnap.docs.forEach(s=>{ staffPctMap[s.id]=s.data().incomePercent||20; });
+  const totalAvailableProfit = clientSnap.docs.reduce((sum,c)=>{
+    const cd=c.data(); const staffPct = staffPctMap[cd.staffId]!=null ? staffPctMap[cd.staffId] : 20;
+    const staffCommission = Number(cd.price||0)*staffPct/100;
+    return sum + (Number(cd.price||0) - staffCommission);
+  },0);
+  $('adminsListBody').innerHTML = snap.docs.map(a=>{
+    const ad=a.data(); const pct=ad.profitPercent==null?50:ad.profitPercent;
+    const earnings = totalAvailableProfit*pct/100;
+    return `<div class="row" style="display:block"><div><b>${esc(ad.name||'(no name)')}</b> <span class="badge">${esc(ad.id)}</span></div>
+      <div class="inline" style="margin-top:6px"><input type="number" value="${pct}" id="apct_${esc(a.id)}" style="width:70px">
+      <button class="secondary" onclick="changeAdminPercent('${esc(a.id)}', document.getElementById('apct_${esc(a.id)}').value)">Save %</button></div>
+      <div class="muted" style="margin-top:4px">Estimated earnings: <b>₹${earnings.toFixed(0)}</b></div></div>`;
+  }).join('') || '<div class="muted">No admins yet</div>';
+}
+async function changeAdminPercent(docId, val){
+  const p=Number(val); if(isNaN(p)||p<0||p>100) return;
+  try{ await db.doc('admins/'+docId).update({profitPercent:p}); loadAdmins(); }catch(e){}
+}
+async function addAdmin(){
+  const name=$('naName').value.trim(), phone=$('naPhone').value.trim();
+  const percent=Number($('naPercent').value)||50;
+  $('naErr').classList.add('hidden'); $('naResult').classList.add('hidden');
+  if(!name||!phone){ showErr('naErr','Please enter Name and Phone'); return; }
+  try{
+    let newId, ex;
+    do{ newId='ADM'+randStr(4); ex=await db.collection('admins').where('id','==',newId).limit(1).get(); } while(!ex.empty);
+    const pass=randStr(6);
+    const docId='ADM'+randStr(4);
+    await db.collection('admins').doc(docId).set({id:newId,name,phone,email:($('naEmail').value||'').trim().toLowerCase(),password:pass,profitPercent:percent,createdAt:Date.now()});
+    $('naName').value='';$('naPhone').value='';$('naPercent').value='50';$('naEmail').value='';
+    $('naResult').classList.remove('hidden');
+    $('naResult').innerHTML = `Admin created! <br><b>ID:</b> ${esc(newId)} &nbsp; <b>Password:</b> ${esc(pass)}<br>Please share these details with them manually.`;
+    loadAdmins();
+  }catch(e){ showErr('naErr','Failed: '+e.message); }
 }
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
@@ -474,7 +563,120 @@ async function init(){
   $('btnLight').onclick=()=>setTheme('light'); $('btnDark').onclick=()=>setTheme('dark');
   $('aBtnLight').onclick=()=>setTheme('light'); $('aBtnDark').onclick=()=>setTheme('dark');
   $('aBtnChangePass').onclick=changeAdminPassword;
+  $('linkForgot').onclick=openForgot;
+  $('btnFpBack').onclick=closeForgot;
+  $('btnFpSend').onclick=()=>fpSendOtp(false);
+  $('btnFpResend').onclick=()=>fpSendOtp(true);
+  $('btnFpReset').onclick=fpResetPassword;
+  limitDigits('fpOtp',4);
+  $('btnSaveStEmail').onclick=saveStaffEmail;
+  restoreSession();
 }
+
+/* ---------- Forgot password with 4-digit OTP sent by email ---------- */
+let fpAccount=null, fpCode=null, fpExpiry=0, fpTries=0, fpLastSent=0;
+function openForgot(){
+  fpAccount=null; fpCode=null; fpTries=0;
+  $('fpRoleNote').textContent = 'Resetting the '+(role==='admin'?'Admin':'Staff')+' account. Enter your ID, phone number or email.';
+  $('fpIdentifier').value=''; $('fpOtp').value=''; $('fpNewPass').value=''; $('fpNewPass2').value='';
+  $('fpStep1').classList.remove('hidden'); $('fpStep2').classList.add('hidden');
+  $('fpErr').classList.add('hidden'); $('fpOk').classList.add('hidden');
+  $('loginView').classList.add('hidden'); $('forgotView').classList.remove('hidden');
+}
+function closeForgot(){ fpCode=null; fpAccount=null; $('forgotView').classList.add('hidden'); $('loginView').classList.remove('hidden'); }
+function maskEmail(e){ const [u,d]=e.split('@'); return (u.length<=2?u[0]+'*':u.slice(0,2)+'***')+'@'+d; }
+async function fpFindAccount(raw){
+  const v=raw.trim(); if(!v) return null;
+  const digits=v.replace(/\D/g,'').slice(-10);
+  const lower=v.toLowerCase();
+  if(role==='staff'){
+    for(const cand of [v, v.toUpperCase()]){ const d=await db.doc('staff/'+cand).get(); if(d.exists) return {path:'staff/'+d.id, data:d.data()}; }
+    const tries=[['phone',v]]; if(digits.length===10 && digits!==v) tries.push(['phone',digits]); if(v.includes('@')) tries.push(['email',lower]);
+    for(const [f,val] of tries){ const q=await db.collection('staff').where(f,'==',val).limit(1).get(); if(!q.empty) return {path:'staff/'+q.docs[0].id, data:q.docs[0].data()}; }
+  } else {
+    const tries=[['id',v]]; tries.push(['phone',v]); if(digits.length===10 && digits!==v) tries.push(['phone',digits]); if(v.includes('@')) tries.push(['email',lower]);
+    for(const [f,val] of tries){ const q=await db.collection('admins').where(f,'==',val).limit(1).get(); if(!q.empty) return {path:'admins/'+q.docs[0].id, data:q.docs[0].data()}; }
+  }
+  return null;
+}
+async function fpSendOtp(isResend){
+  $('fpErr').classList.add('hidden'); $('fpOk').classList.add('hidden');
+  try{
+    if(!isResend){
+      const acc=await fpFindAccount($('fpIdentifier').value);
+      if(!acc){ showErr('fpErr','No account found with this ID, phone number or email.'); return; }
+      if(!acc.data.email){ showErr('fpErr','No email is saved for this account. Please ask your admin to add your email, or log in and add it in Settings.'); return; }
+      fpAccount=acc;
+    }
+    if(!fpAccount){ showErr('fpErr','Please enter your ID, phone number or email first.'); return; }
+    if(Date.now()-fpLastSent<60000){ showErr('fpErr','Please wait a minute before requesting another OTP.'); return; }
+    if(EMAILJS_SERVICE_ID.startsWith('PASTE')){ showErr('fpErr','Email service is not set up yet. Please contact the app owner.'); return; }
+    const arr=new Uint32Array(1); crypto.getRandomValues(arr);
+    fpCode=String(arr[0]%10000).padStart(4,'0'); fpExpiry=Date.now()+10*60*1000; fpTries=0;
+    const res=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({service_id:EMAILJS_SERVICE_ID,template_id:EMAILJS_TEMPLATE_ID,user_id:EMAILJS_PUBLIC_KEY,
+        template_params:{to_email:fpAccount.data.email,to_name:fpAccount.data.name||'User',otp_code:fpCode}})});
+    if(!res.ok){ fpCode=null; showErr('fpErr','Could not send the email: '+(await res.text())); return; }
+    fpLastSent=Date.now();
+    $('fpStep1').classList.add('hidden'); $('fpStep2').classList.remove('hidden');
+    $('fpSentNote').textContent='A 4-digit OTP was sent to '+maskEmail(fpAccount.data.email)+'. It is valid for 10 minutes.';
+  }catch(e){ showErr('fpErr','Failed: '+e.message); }
+}
+async function fpResetPassword(){
+  $('fpErr').classList.add('hidden'); $('fpOk').classList.add('hidden');
+  const otp=$('fpOtp').value.trim(), p1=$('fpNewPass').value, p2=$('fpNewPass2').value;
+  if(!fpAccount||!fpCode){ showErr('fpErr','Please request an OTP first.'); return; }
+  if(Date.now()>fpExpiry){ fpCode=null; showErr('fpErr','This OTP has expired. Please tap Resend OTP.'); return; }
+  if(otp.length!==4){ showErr('fpErr','Please enter the 4-digit OTP.'); return; }
+  if(otp!==fpCode){ fpTries++; if(fpTries>=5){ fpCode=null; showErr('fpErr','Too many wrong attempts. Please request a new OTP.'); } else showErr('fpErr','Wrong OTP. Attempts left: '+(5-fpTries)); return; }
+  if(p1.length<4){ showErr('fpErr','New password must be at least 4 characters.'); return; }
+  if(p1!==p2){ showErr('fpErr','The two passwords do not match.'); return; }
+  try{
+    await db.doc(fpAccount.path).update({password:p1});
+    fpCode=null; fpAccount=null;
+    $('fpOk').textContent='Password changed successfully. Please login with your new password.'; $('fpOk').classList.remove('hidden');
+    setTimeout(closeForgot,2000);
+  }catch(e){ showErr('fpErr','Failed: '+e.message); }
+}
+async function saveStaffEmail(){
+  $('stEmailErr').classList.add('hidden');
+  const email=$('stEmail').value.trim().toLowerCase();
+  if(email && !/^\S+@\S+\.\S+$/.test(email)){ showErr('stEmailErr','Please enter a valid email address.'); return; }
+  try{ await db.doc('staff/'+session.id).update({email}); session.email=email; saveSession(); $('btnSaveStEmail').textContent='Saved ✓'; setTimeout(()=>$('btnSaveStEmail').textContent='Save Email',1500); }
+  catch(e){ showErr('stEmailErr','Failed: '+e.message); }
+}
+const SESSION_KEY='app_session_v1', SESSION_MAX_IDLE_MS=60*60*1000;
+function saveSession(){
+  if(!session) return;
+  try{ localStorage.setItem(SESSION_KEY, JSON.stringify({role:session.role, session, savedAt:Date.now()})); }catch(e){}
+}
+function clearSession(){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
+async function restoreSession(){
+  let saved=null;
+  try{ const raw=localStorage.getItem(SESSION_KEY); if(raw) saved=JSON.parse(raw); }catch(e){}
+  if(!saved || !saved.session) return;
+  if(Date.now()-saved.savedAt > SESSION_MAX_IDLE_MS){ clearSession(); return; }
+  try{
+    if(saved.role==='admin'){
+      const snap=await db.doc('admins/'+saved.session.docId).get();
+      if(!snap.exists){ clearSession(); return; }
+      const ad=snap.data();
+      role='admin';
+      session={role:'admin', docId:snap.id, id:ad.id, name:ad.name||'', phone:ad.phone||'', photo:ad.photoUrl||null, email:ad.email||'', profitPercent:ad.profitPercent==null?50:ad.profitPercent};
+      showAdmin();
+    } else if(saved.role==='staff'){
+      const snap=await db.doc('staff/'+saved.session.id).get();
+      if(!snap.exists){ clearSession(); return; }
+      const sd=snap.data();
+      role='staff';
+      session={role:'staff', id:snap.id, name:sd.name, phone:sd.phone, address:sd.address, percent:sd.incomePercent||20, photo:sd.photoUrl||null, email:sd.email||''};
+      showStaff();
+    }
+  }catch(e){ /* network problem: stay on login screen, keep saved session for next try */ }
+}
+setInterval(()=>{ if(session) saveSession(); }, 60*1000);
+document.addEventListener('visibilitychange', ()=>{ if(session) saveSession(); });
+window.addEventListener('pagehide', ()=>{ if(session) saveSession(); });
 
 async function doLogin(){
   if(!db){ showErr('loginErr','App is not ready yet, please try again.'); return; }
@@ -483,30 +685,45 @@ async function doLogin(){
   if(!id||!pass){ showErr('loginErr','Please enter both ID and Password'); return; }
   try{
     if(role==='admin'){
-      const snap = await db.doc('settings/admin').get();
-      if(!snap.exists){
-        await db.doc('settings/admin').set({id,password:pass});
-        session={role:'admin'}; showAdmin(); return;
+      const q = await db.collection('admins').where('id','==',id).limit(1).get();
+      if(!q.empty){
+        const adminDoc = q.docs[0]; const ad = adminDoc.data();
+        if(ad.password!==pass){ showErr('loginErr','ID/Password do not match'); return; }
+        session={role:'admin', docId:adminDoc.id, id:ad.id, name:ad.name||'', phone:ad.phone||'', photo:ad.photoUrl||null, email:ad.email||'', profitPercent:ad.profitPercent==null?50:ad.profitPercent};
+        showAdmin(); return;
       }
-      const s=snap.data();
-      if(s.id!==id || s.password!==pass){ showErr('loginErr','ID/Password do not match'); return; }
-      session={role:'admin'}; showAdmin();
+      const legacy = await db.doc('settings/admin').get();
+      if(!legacy.exists){
+        await db.doc('settings/admin').set({id,password:pass});
+        const newDocId='ADM'+randStr(4);
+        await db.collection('admins').doc(newDocId).set({id,password:pass,name:'',phone:'',profitPercent:50,createdAt:Date.now()});
+        session={role:'admin', docId:newDocId, id, name:'', phone:'', profitPercent:50};
+        showAdmin(); return;
+      }
+      const ld=legacy.data();
+      if(ld.id!==id || ld.password!==pass){ showErr('loginErr','ID/Password do not match'); return; }
+      const newDocId='ADM'+randStr(4);
+      await db.collection('admins').doc(newDocId).set({id:ld.id,password:ld.password,name:ld.name||'',phone:ld.phone||'',photoUrl:ld.photoUrl||null,profitPercent:50,createdAt:Date.now()});
+      session={role:'admin', docId:newDocId, id:ld.id, name:ld.name||'', phone:ld.phone||'', photo:ld.photoUrl||null, profitPercent:50};
+      showAdmin();
     } else {
       const snap = await db.doc('staff/'+id).get();
       if(!snap.exists || snap.data().password!==pass){ showErr('loginErr','ID/Password do not match'); return; }
       const sd=snap.data();
-      session={role:'staff', id, name:sd.name, phone:sd.phone, address:sd.address, percent:sd.incomePercent||20, photo:sd.photoUrl||null};
+      session={role:'staff', id, name:sd.name, phone:sd.phone, address:sd.address, percent:sd.incomePercent||20, photo:sd.photoUrl||null, email:sd.email||''};
       showStaff();
     }
   }catch(e){ showErr('loginErr','Login failed: '+e.message); }
 }
 function logout(){
-  session=null;
+  if(!confirm('Are you sure you want to logout?')) return;
+  session=null; clearSession();
   $('adminView').classList.add('hidden'); $('staffView').classList.add('hidden');
   $('loginView').classList.remove('hidden'); $('loginId').value=''; $('loginPass').value='';
 }
 
 async function showAdmin(){
+  saveSession();
   $('loginView').classList.add('hidden'); $('adminView').classList.remove('hidden');
   switchAdminTab('adHome');
   loadStaffOptions(); loadStaffList(); loadClientList(); loadRequests(); loadWithdrawals(); loadDemos();
@@ -545,8 +762,8 @@ async function addStaff(){
     let photoUrl=null, photoAssetId=null;
     const photoFile = capturedBlob || $('nsPhoto').files[0];
     if(photoFile){ const r = await uploadFile(photoFile,'staff-photos'); photoUrl=r.url; photoAssetId=r.id; }
-    await db.doc('staff/'+id).set({name,phone,address:addr,password:pass,incomePercent:percent,photoUrl,photoAssetId,createdAt:Date.now()});
-    $('nsName').value='';$('nsPhone').value='';$('nsAddr').value='';$('nsPercent').value='20';$('nsPhoto').value='';
+    await db.doc('staff/'+id).set({name,phone,address:addr,email:($('nsEmail').value||'').trim().toLowerCase(),password:pass,incomePercent:percent,photoUrl,photoAssetId,createdAt:Date.now()});
+    $('nsName').value='';$('nsPhone').value='';$('nsAddr').value='';$('nsPercent').value='20';$('nsPhoto').value='';$('nsEmail').value='';
     capturedBlob=null; $('capturedPreview').classList.add('hidden');
     $('nsResult').classList.remove('hidden');
     $('nsResult').innerHTML = `Staff created! <br><b>ID:</b> ${esc(id)} &nbsp; <b>Password:</b> ${esc(pass)}<br>Please share these details with the staff member manually.`;
@@ -578,6 +795,8 @@ async function openStaffDetail(id){
     <div class="card">
       ${thumb}
       <div class="muted" style="margin-top:6px">ID: <b>${esc(id)}</b> &nbsp; Phone: ${esc(sd.phone||'-')} &nbsp; Address: ${esc(sd.address||'-')} &nbsp; Income %: <b>${pct}%</b></div>
+      <label>Email (for OTP reset)</label>
+      <div class="inline"><input id="sdEmail" type="email" value="${esc(sd.email||'')}"><button class="secondary" id="btnSdEmail">Save</button></div>
     </div>
     <div class="card">
       <div class="row" style="font-weight:600;border:none"><span>Members Added</span><span>${mine.length}</span></div>
@@ -587,7 +806,12 @@ async function openStaffDetail(id){
     </div>
     <div class="card">
       <h2>Adjust Balance Manually</h2>
-      <label>Amount (use - for deduction, e.g. -200)</label><input id="adjAmt" type="number">
+      <label>Type</label>
+      <div class="inline">
+        <button type="button" class="secondary" id="adjAddBtn" style="width:auto">➕ Add</button>
+        <button type="button" class="secondary" id="adjMinusBtn" style="width:auto">➖ Deduct</button>
+      </div>
+      <label style="margin-top:8px">Amount</label><input id="adjAmt" type="number" min="0" inputmode="numeric">
       <label>Note (reason)</label><input id="adjNote" placeholder="e.g. correction, bonus">
       <button id="btnApplyAdj">Apply Adjustment</button>
       <div class="err hidden" id="adjErr"></div>
@@ -596,15 +820,23 @@ async function openStaffDetail(id){
     <div class="card"><h2>Members</h2>${membersHtml}</div>
     ${renewalsHtml ? `<div class="card"><h2>Renewals Processed</h2>${renewalsHtml}</div>` : ''}
   `;
+  $('btnSdEmail').onclick=async()=>{ try{ await db.doc('staff/'+id).update({email:$('sdEmail').value.trim().toLowerCase()}); $('btnSdEmail').textContent='Saved ✓'; setTimeout(()=>{ if($('btnSdEmail')) $('btnSdEmail').textContent='Save'; },1500); }catch(e){ alert('Failed: '+e.message); } };
+  adjMode = 'add';
+  $('adjAddBtn').classList.add('active-choice'); $('adjAddBtn').style.background='var(--good)'; $('adjAddBtn').style.color='#fff';
+  $('adjMinusBtn').style.background=''; $('adjMinusBtn').style.color='';
+  $('adjAddBtn').onclick=()=>{ adjMode='add'; $('adjAddBtn').style.background='var(--good)'; $('adjAddBtn').style.color='#fff'; $('adjMinusBtn').style.background=''; $('adjMinusBtn').style.color=''; };
+  $('adjMinusBtn').onclick=()=>{ adjMode='deduct'; $('adjMinusBtn').style.background='var(--danger)'; $('adjMinusBtn').style.color='#fff'; $('adjAddBtn').style.background=''; $('adjAddBtn').style.color=''; };
   $('btnApplyAdj').onclick=()=>applyAdjustment(id);
   $('staffDetailModal').classList.remove('hidden');
 }
+let adjMode = 'add';
 function closeStaffDetail(){ $('staffDetailModal').classList.add('hidden'); loadStaffList(); }
 async function applyAdjustment(staffId){
   $('adjErr').classList.add('hidden');
-  const amt = Number($('adjAmt').value);
+  let amt = Number($('adjAmt').value);
   const note = $('adjNote').value.trim();
-  if(!amt){ showErr('adjErr','Please enter a non-zero amount'); return; }
+  if(!amt || amt<=0){ showErr('adjErr','Please enter an amount greater than 0'); return; }
+  if(adjMode==='deduct') amt = -amt;
   try{
     await db.collection('adjustments').add({staffId, amount:amt, note, createdAt:Date.now()});
     $('adjAmt').value=''; $('adjNote').value='';
@@ -958,9 +1190,11 @@ async function loadMyDemos(){
   }).join('') || '<div class="muted">No demo requests yet</div>';
 }
 async function showStaff(){
+  saveSession();
   $('loginView').classList.add('hidden'); $('staffView').classList.remove('hidden');
   switchStaffTab('stHome');
   $('staffTitle').textContent = session.name;
+  $('stEmail').value = session.email||'';
   const picHtml = session.photo ? `<img src="${esc(session.photo)}">` : esc(session.name.trim().charAt(0).toUpperCase());
   const aboutHtml = `ID: <b>${esc(session.id)}</b> &nbsp; Phone: ${esc(session.phone||'-')} &nbsp; Address: ${esc(session.address||'-')} &nbsp; Income %: <b>${esc(session.percent)}%</b>`;
   $('staffPic').innerHTML = picHtml; $('staffAbout').innerHTML = aboutHtml;
