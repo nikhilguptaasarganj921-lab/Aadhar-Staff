@@ -3,71 +3,126 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Staff-Client Manager</title>
+<title>TeamX</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4f46e5">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#e8ebf2;--card:#eef0f7;--text:#1a1a2e;--muted:#6b7080;--border:#dadfec;
-  --accent:#4f46e5;--accent2:#ec4899;--accent-text:#fff;--danger:#dc2626;--good:#059669;
-  --clayS1:#ffffff;--clayS2:#b9bfd1;
-  color-scheme: light;
+  --bg:#0a0a0a;--card:#151515;--text:#f3f3f3;--muted:#9b9b9b;--border:#2b2b2b;
+  --accent-rgb:255,193,7;--accent2-rgb:255,152,0;--accent:#FFC107;--accent2:#FF9800;--accent-text:#111;
+  --danger:#ef4444;--good:#22c55e;--clayS1:#1f1f1f;--clayS2:#000;
+  color-scheme:dark;
 }
+:root[data-theme="light"]{--bg:#f3efe4;--card:#fffdf7;--text:#1b1b1b;--muted:#6f6a5c;--border:#e4dcc4;--clayS1:#ffffff;--clayS2:#d8d0b8;color-scheme:light}
+:root[data-accent="blue"]{--accent-rgb:59,130,246;--accent2-rgb:29,78,216;--accent:#3b82f6;--accent2:#1d4ed8;--accent-text:#fff}
+:root[data-accent="teal"]{--accent-rgb:20,184,166;--accent2-rgb:15,118,110;--accent:#14b8a6;--accent2:#0f766e;--accent-text:#fff}
+:root[data-accent="purple"]{--accent-rgb:139,92,246;--accent2-rgb:109,40,217;--accent:#8b5cf6;--accent2:#6d28d9;--accent-text:#fff}
+:root[data-accent="red"]{--accent-rgb:239,68,68;--accent2-rgb:185,28,28;--accent:#ef4444;--accent2:#b91c1c;--accent-text:#fff}
 html{box-sizing:border-box;height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*:before,*:after{box-sizing:inherit}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){--bg:#1b1c26;--card:#22232f;--text:#eee;--muted:#999;--border:#333;--clayS1:#2d2f3d;--clayS2:#121319;color-scheme:dark}
-}
-:root[data-theme="dark"]{--bg:#1b1c26;--card:#22232f;--text:#eee;--muted:#999;--border:#333;--clayS1:#2d2f3d;--clayS2:#121319;color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100%;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100%;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  background-image:radial-gradient(circle at 100% 0%,rgba(var(--accent-rgb),.10),transparent 45%),radial-gradient(circle at 0% 100%,rgba(var(--accent-rgb),.07),transparent 40%);background-attachment:fixed}
 .wrap{max-width:480px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:none;border-radius:22px;padding:16px;margin-bottom:14px;
-  box-shadow:8px 8px 16px var(--clayS2),-8px -8px 16px var(--clayS1)}
+.card{background:var(--card);border:1px solid rgba(var(--accent-rgb),.16);border-radius:22px;padding:16px;margin-bottom:14px;
+  box-shadow:6px 6px 14px var(--clayS2),-4px -4px 12px var(--clayS1)}
 h1{font-size:1.2rem;margin:0;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font-size:1rem;margin:0 0 8px}
-.pic{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;margin-bottom:8px;overflow:hidden;font-size:1.3rem}
+.pic{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:var(--accent-text);font-weight:700;margin-bottom:8px;overflow:hidden;font-size:1.3rem;box-shadow:0 0 18px rgba(var(--accent-rgb),.35)}
 .pic img{width:100%;height:100%;object-fit:cover}
 .thumb{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+#lockView,#lockSetupModal{position:fixed;inset:0;background:var(--bg);overflow-y:auto}
+#lockView{z-index:100} #lockSetupModal{z-index:60}
+#lockView.hidden,#lockSetupModal.hidden{display:none}
+.dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
+.dots span{width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 2px 2px 4px var(--clayS2),inset -2px -2px 4px var(--clayS1)}
+.dots span.on{background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 10px rgba(var(--accent-rgb),.6)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:290px;margin:16px auto}
+.keypad button{margin:0;padding:16px 0;font-size:1.3rem}
 .pwdwrap{position:relative}
 .pwdwrap input{padding-right:42px}
-.pwdtoggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;box-shadow:none;width:auto;padding:6px;margin:0;font-size:1.05rem;cursor:pointer;color:var(--muted)}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--accent2);color:#fff;font-size:.7rem}
+.pwdtoggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none!important;border:none!important;box-shadow:none!important;width:auto;padding:6px;margin:0;font-size:1.05rem;cursor:pointer;color:var(--muted)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;background:rgba(var(--accent-rgb),.18);color:var(--accent);border:1px solid rgba(var(--accent-rgb),.4);font-size:.7rem;font-weight:600}
 .inline{display:flex;gap:6px;align-items:center}
 .inline input{flex:1}
 .inline button{width:auto;margin:0;padding:8px 10px}
-.box{background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(236,72,153,.08));border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;font-size:.85rem}
+.box{background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),.03));border:1px solid rgba(var(--accent-rgb),.25);border-radius:14px;padding:10px;margin-top:8px;font-size:.85rem}
 label{display:block;font-size:.8rem;color:var(--muted);margin:8px 0 4px}
-input,select{width:100%;padding:11px;border:none;border-radius:14px;background:var(--bg);color:var(--text);font-size:.95rem;
-  box-shadow:inset 3px 3px 6px var(--clayS2),inset -3px -3px 6px var(--clayS1)}
-button{width:100%;padding:12px;border:1px solid rgba(255,255,255,.35);border-radius:16px;
-  background:linear-gradient(135deg,rgba(79,70,229,.75),rgba(236,72,153,.7));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  color:var(--accent-text);font-size:.95rem;font-weight:600;margin-top:10px;cursor:pointer;box-shadow:0 6px 14px rgba(79,70,229,.25)}
-button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border);color:var(--text);width:auto;padding:8px 12px;box-shadow:none;font-weight:500}
+input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);font-size:.95rem;
+  box-shadow:inset 2px 2px 5px var(--clayS2),inset -2px -2px 5px var(--clayS1)}
+input:focus,select:focus{outline:none;border-color:rgba(var(--accent-rgb),.8);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+button{width:100%;padding:12px;border:1px solid rgba(255,255,255,.3);border-radius:16px;
+  background:linear-gradient(135deg,rgba(var(--accent-rgb),.95),rgba(var(--accent2-rgb),.88));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:var(--accent-text);font-size:.95rem;font-weight:700;margin-top:10px;cursor:pointer;box-shadow:0 6px 18px rgba(var(--accent-rgb),.32),inset 0 1px 0 rgba(255,255,255,.35)}
+button.secondary{background:rgba(var(--accent-rgb),.08);border:1px solid rgba(var(--accent-rgb),.35);color:var(--text);width:auto;padding:8px 12px;box-shadow:none;font-weight:600}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
 .tab{padding:8px 12px;border-radius:14px;border:1px solid var(--border);white-space:nowrap;cursor:pointer;font-size:.85rem;background:var(--card)}
-.tab.active{background:linear-gradient(135deg,rgba(79,70,229,.8),rgba(236,72,153,.75));backdrop-filter:blur(8px);color:var(--accent-text);border-color:transparent}
+.tab.active{background:linear-gradient(135deg,rgba(var(--accent-rgb),.95),rgba(var(--accent2-rgb),.88));color:var(--accent-text);border-color:transparent;font-weight:700}
 .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:.85rem}
 .err{color:var(--danger);font-size:.8rem;margin-top:6px}
 .muted{color:var(--muted);font-size:.78rem}
 .hidden{display:none}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-#staffView,#adminView{padding-bottom:78px}
+#staffView,#adminView{padding-bottom:84px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;display:flex;
-  background:rgba(238,240,247,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
-:root[data-theme="dark"] .bottomnav{background:rgba(34,35,47,.75)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:rgba(34,35,47,.75)}}
-.navbtn{flex:1;background:none;border:none;box-shadow:none;color:var(--muted);padding:10px 2px;font-size:.68rem;margin:0;border-radius:0;font-weight:500}
-.navbtn.active{color:var(--accent)}
+  background:rgba(12,12,12,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid rgba(var(--accent-rgb),.3);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+:root[data-theme="light"] .bottomnav{background:rgba(255,253,247,.9)}
+.navbtn{flex:1;background:none!important;border:none!important;box-shadow:none!important;color:var(--muted);padding:10px 2px;font-size:.68rem;margin:0;border-radius:0;font-weight:500}
+.navbtn.active{color:var(--accent);font-weight:700;text-shadow:0 0 12px rgba(var(--accent-rgb),.55)}
+.brand{font-weight:800;letter-spacing:.3px}
+.brand b{color:var(--accent)}
+.brandrow{display:flex;align-items:center;gap:8px;font-size:1.25rem}
+.logo-sm{width:34px;height:34px;border-radius:9px;box-shadow:0 0 12px rgba(var(--accent-rgb),.4)}
+.loginbrand{text-align:center;margin:18px 0 16px}
+.loginbrand img{width:88px;height:88px;border-radius:22px;box-shadow:0 0 30px rgba(var(--accent-rgb),.5)}
+.loginbrand .brand{font-size:2.1rem;margin-top:8px}
+.tagline{color:var(--muted);letter-spacing:2px;font-size:.7rem;text-transform:uppercase;margin-top:2px}
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(circle at 80% 95%,rgba(var(--accent-rgb),.38),transparent 55%),radial-gradient(circle at 10% 5%,rgba(var(--accent-rgb),.12),transparent 45%),var(--bg)}
+#splash.hidden{display:none}
+#splash img{width:110px;height:110px;border-radius:26px;box-shadow:0 0 40px rgba(var(--accent-rgb),.55)}
+#splash .brand{font-size:2.6rem;margin-top:14px}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(var(--accent-rgb),.25);border-top-color:var(--accent);animation:spin 1s linear infinite;margin:34px auto 8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.welcome{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.05));border-color:rgba(var(--accent-rgb),.5)}
+.welcome .pic{margin:0;flex:none}
+.welcome-name{font-size:1.15rem;font-weight:700}
+.online{font-size:.75rem;color:var(--muted)}
+.online .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px;box-shadow:0 0 8px var(--good)}
+.crown{margin-left:auto;font-size:1.7rem}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tile{margin:0;padding:16px 8px;text-align:center;background:var(--card);color:var(--text);border:1px solid rgba(var(--accent-rgb),.28);border-radius:18px;box-shadow:6px 6px 14px var(--clayS2),-4px -4px 12px var(--clayS1);font-size:.95rem}
+.tile .ico{display:block;font-size:1.6rem;margin-bottom:4px}
+.tile small{display:block;color:var(--muted);font-weight:400;font-size:.7rem;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{text-align:center;padding:10px 4px;border-radius:14px;background:var(--bg);border:1px solid var(--border)}
+.stat b{display:block;font-size:1.15rem;color:var(--accent)}
+.dotsrow{display:flex;gap:12px;margin-top:8px}
+.adot{width:34px;height:34px;border-radius:50%!important;margin:0;padding:0;border:3px solid transparent!important;box-shadow:none!important}
+.adot.sel{border-color:var(--text)!important}
+.aboutapp{text-align:center}
+.aboutapp img{width:64px;height:64px;border-radius:16px}
 </style>
 </head>
 <body>
+<div id="splash">
+  <img src="logo.png" alt="TeamX">
+  <div class="brand">Team<b>X</b></div>
+  <div class="tagline">Work Together &bull; Grow Together</div>
+  <div class="spin"></div>
+  <div class="muted">Loading...</div>
+</div>
 <div class="wrap">
 
 <div id="loginView">
+  <div class="loginbrand">
+    <img src="logo.png" alt="TeamX">
+    <div class="brand">Team<b>X</b></div>
+    <div class="tagline">Work Together &bull; Grow Together</div>
+  </div>
   <div class="card">
     <h1>Login</h1>
     <div class="tabs">
@@ -109,9 +164,28 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
 </div>
 
 <div id="adminView" class="hidden">
-  <div class="topbar"><h1>Admin</h1></div>
+  <div class="topbar"><div class="brandrow"><img class="logo-sm" src="logo.png" alt=""><span class="brand">Team<b>X</b></span></div><span class="badge">Admin</span></div>
 
   <div id="adHome" class="stab">
+    <div class="card welcome">
+      <div class="pic" id="wPic">A</div>
+      <div><div class="muted">Welcome Back!</div><div class="welcome-name" id="wName">Admin</div><div class="online"><span class="dot"></span>Online</div></div>
+      <div class="crown">👑</div>
+    </div>
+    <div class="tiles">
+      <button class="tile" onclick="document.getElementById('addStaff').scrollIntoView({behavior:'smooth'})"><span class="ico">👤</span>New Staff<small>Add new member</small></button>
+      <button class="tile" onclick="switchAdminTab('adClients')"><span class="ico">👥</span>Clients<small>Manage clients</small></button>
+      <button class="tile" onclick="switchAdminTab('adRequests')"><span class="ico">📨</span>Requests<small>View requests</small></button>
+      <button class="tile" onclick="switchAdminTab('adWithdrawals')"><span class="ico">💰</span>Withdrawals<small>Manage withdrawals</small></button>
+    </div>
+    <div class="card">
+      <h2>Quick Stats</h2>
+      <div class="stats">
+        <div class="stat"><b id="dbStaff">0</b><span class="muted">Total Staff</span></div>
+        <div class="stat"><b id="dbClients">0</b><span class="muted">Total Clients</span></div>
+        <div class="stat"><b id="dbRevenue">₹0</b><span class="muted">Total Revenue</span></div>
+      </div>
+    </div>
     <div id="addStaff" class="card">
       <h2>New Staff</h2>
       <label>Name</label><input id="nsName">
@@ -199,6 +273,19 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
     <div class="card">
       <h2>Theme</h2>
       <div class="inline"><button class="secondary" id="aBtnLight">Light</button><button class="secondary" id="aBtnDark">Dark</button></div>
+      <div class="muted" style="margin-top:12px">Accent colour</div>
+      <div class="dotsrow">
+        <button class="adot sel" data-a="gold" style="background:#FFC107" onclick="setAccent('gold')"></button>
+        <button class="adot" data-a="blue" style="background:#3b82f6" onclick="setAccent('blue')"></button>
+        <button class="adot" data-a="teal" style="background:#14b8a6" onclick="setAccent('teal')"></button>
+        <button class="adot" data-a="purple" style="background:#8b5cf6" onclick="setAccent('purple')"></button>
+        <button class="adot" data-a="red" style="background:#ef4444" onclick="setAccent('red')"></button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>App Lock</h2>
+      <div class="muted" id="lockStatusA"></div>
+      <button id="btnAppLockA">Manage App Lock</button>
     </div>
     <div class="card">
       <h2>Admins</h2>
@@ -228,6 +315,13 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <button id="aBtnChangePass">Update Password</button>
       <div class="err hidden" id="aPassErr"></div>
     </div>
+    <div class="card aboutapp">
+      <img src="logo.png" alt="TeamX">
+      <h2 style="margin-top:8px;font-size:1.3rem"><span class="brand">Team<b>X</b></span></h2>
+      <div class="muted">Work Together &bull; Grow Together</div>
+      <div class="muted" style="margin-top:6px">A powerful and easy-to-use app to manage staff, clients and requests efficiently.</div>
+      <div class="muted" style="margin-top:6px">Version 1.0.0 &nbsp;&bull;&nbsp; &copy; 2026 TeamX</div>
+    </div>
     <div class="card"><button class="secondary" id="btnLogoutA" style="color:var(--danger);border-color:var(--danger);width:100%">Logout</button></div>
   </div>
 
@@ -241,7 +335,7 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
 </div>
 
 <div id="staffView" class="hidden">
-  <div class="topbar"><h1 id="staffTitle">Staff</h1></div>
+  <div class="topbar"><div class="brandrow"><img class="logo-sm" src="logo.png" alt=""><span class="brand">Team<b>X</b></span></div><span class="badge" id="staffTitle">Staff</span></div>
 
   <div id="stHome" class="stab">
     <div class="card">
@@ -327,6 +421,12 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <div id="staffAboutFull" class="muted"></div>
     </div>
     <div class="card">
+      <h2>Profile Photo</h2>
+      <label>Choose a photo</label><input id="stPhotoFile" type="file" accept="image/*">
+      <button id="btnSaveStPhoto">Save Photo</button>
+      <div class="err hidden" id="stPhotoErr"></div>
+    </div>
+    <div class="card">
       <h2>My Email</h2>
       <div class="muted">Used to send you an OTP if you forget your password.</div>
       <label>Email</label><input id="stEmail" type="email">
@@ -334,8 +434,21 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <div class="err hidden" id="stEmailErr"></div>
     </div>
     <div class="card">
+      <h2>App Lock</h2>
+      <div class="muted" id="lockStatusS"></div>
+      <button id="btnAppLockS">Manage App Lock</button>
+    </div>
+    <div class="card">
       <h2>Theme</h2>
       <div class="inline"><button class="secondary" id="btnLight">Light</button><button class="secondary" id="btnDark">Dark</button></div>
+      <div class="muted" style="margin-top:12px">Accent colour</div>
+      <div class="dotsrow">
+        <button class="adot sel" data-a="gold" style="background:#FFC107" onclick="setAccent('gold')"></button>
+        <button class="adot" data-a="blue" style="background:#3b82f6" onclick="setAccent('blue')"></button>
+        <button class="adot" data-a="teal" style="background:#14b8a6" onclick="setAccent('teal')"></button>
+        <button class="adot" data-a="purple" style="background:#8b5cf6" onclick="setAccent('purple')"></button>
+        <button class="adot" data-a="red" style="background:#ef4444" onclick="setAccent('red')"></button>
+      </div>
     </div>
     <div class="card">
       <h2>Change Password</h2>
@@ -345,6 +458,13 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
       <div class="pwdwrap"><input id="newPass" type="password"><button type="button" class="pwdtoggle" onclick="togglePwd('newPass',this)">👁️</button></div>
       <button id="btnChangePass">Update Password</button>
       <div class="err hidden" id="passErr"></div>
+    </div>
+    <div class="card aboutapp">
+      <img src="logo.png" alt="TeamX">
+      <h2 style="margin-top:8px;font-size:1.3rem"><span class="brand">Team<b>X</b></span></h2>
+      <div class="muted">Work Together &bull; Grow Together</div>
+      <div class="muted" style="margin-top:6px">A powerful and easy-to-use app to manage staff, clients and requests efficiently.</div>
+      <div class="muted" style="margin-top:6px">Version 1.0.0 &nbsp;&bull;&nbsp; &copy; 2026 TeamX</div>
     </div>
     <div class="card"><button class="secondary" id="btnLogoutS" style="color:var(--danger);border-color:var(--danger);width:100%">Logout</button></div>
   </div>
@@ -364,6 +484,46 @@ button.secondary{background:rgba(255,255,255,.15);border:1px solid var(--border)
   <div class="wrap">
     <div class="topbar"><h1>Staff Details</h1><button class="secondary" id="btnCloseStaffDetail">Close</button></div>
     <div id="staffDetailBody"></div>
+  </div>
+</div>
+<div id="lockView" class="hidden">
+  <div class="wrap" style="text-align:center;padding-top:36px">
+    <div class="pic" style="margin:0 auto 10px">🔒</div>
+    <h1>App Locked</h1>
+    <div class="muted" style="margin-top:6px">Enter your 4-digit PIN</div>
+    <div class="dots" id="lockDots"><span></span><span></span><span></span><span></span></div>
+    <div class="err" id="lockErr" style="min-height:20px"></div>
+    <div class="keypad">
+      <button onclick="lockKey('1')">1</button><button onclick="lockKey('2')">2</button><button onclick="lockKey('3')">3</button>
+      <button onclick="lockKey('4')">4</button><button onclick="lockKey('5')">5</button><button onclick="lockKey('6')">6</button>
+      <button onclick="lockKey('7')">7</button><button onclick="lockKey('8')">8</button><button onclick="lockKey('9')">9</button>
+      <button class="secondary" id="btnLockBio" onclick="tryBioUnlock()" style="width:100%">🖐️</button>
+      <button onclick="lockKey('0')">0</button><button class="secondary" onclick="lockBack()" style="width:100%">⌫</button>
+    </div>
+    <button class="secondary" id="btnLockForgot" style="width:100%;max-width:290px;margin-top:6px">Forgot PIN? Logout</button>
+  </div>
+</div>
+
+<div id="lockSetupModal" class="hidden">
+  <div class="wrap">
+    <div class="topbar"><h1>App Lock</h1><button class="secondary" id="btnLsClose">Close</button></div>
+    <div class="card" id="lsOffBox">
+      <h2>Turn on App Lock</h2>
+      <div class="muted">The app will ask for this PIN every time you open it or come back to it after leaving.</div>
+      <label>New 4-digit PIN</label><input id="lsNewPin" type="password" inputmode="numeric" maxlength="4">
+      <label>Confirm PIN</label><input id="lsNewPin2" type="password" inputmode="numeric" maxlength="4">
+      <button id="btnLsEnable">Turn On App Lock</button>
+    </div>
+    <div class="card hidden" id="lsOnBox">
+      <h2>App Lock is ON</h2>
+      <label>Current PIN (needed for any change)</label><input id="lsCurPin" type="password" inputmode="numeric" maxlength="4">
+      <label>New PIN (only to change PIN)</label><input id="lsChgPin" type="password" inputmode="numeric" maxlength="4">
+      <button id="btnLsChange">Change PIN</button>
+      <button id="btnLsBio" class="secondary" style="width:100%">Fingerprint</button>
+      <button id="btnLsOff" class="secondary" style="width:100%;color:var(--danger);border-color:var(--danger)">Turn Off App Lock</button>
+    </div>
+    <div class="err hidden" id="lsErr"></div>
+    <div class="muted hidden" id="lsOk" style="color:var(--good)"></div>
   </div>
 </div>
 <!-- STEP 1: Firebase SDKs (compat version — same API shape as before) -->
@@ -439,6 +599,12 @@ function togglePwd(id, btn){
   if(el.type==='password'){ el.type='text'; btn.textContent='🙈'; }
   else { el.type='password'; btn.textContent='👁️'; }
 }
+function setAccent(a){
+  if(a==='gold') document.documentElement.removeAttribute('data-accent'); else document.documentElement.setAttribute('data-accent',a);
+  try{ localStorage.setItem('accent',a); }catch(e){}
+  document.querySelectorAll('.adot').forEach(d=>d.classList.toggle('sel',d.dataset.a===a));
+}
+(function(){ try{ const a=localStorage.getItem('accent'); if(a&&a!=='gold'){ document.documentElement.setAttribute('data-accent',a); document.addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.adot').forEach(d=>d.classList.toggle('sel',d.dataset.a===a))); } }catch(e){} })();
 function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try{ localStorage.setItem('theme',t); }catch(e){} }
 (function(){ try{ const t=localStorage.getItem('theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){} })();
 function switchStaffTab(t){
@@ -447,27 +613,41 @@ function switchStaffTab(t){
   if(t==='stWithdraw') loadMyWithdrawTab('wrRequest');
 }
 /* STEP 3: After you deploy (e.g. to Firebase Hosting), put your live URL here */
-const APP_LINK='https://PASTE-YOUR-DEPLOYED-URL.web.app';
+const APP_LINK='https://nikhilguptaasarganj921-lab.github.io/Aadhar-Staff/';
 /* EmailJS (free, 200 emails/month) is used to email the 4-digit OTP. Paste your own values from emailjs.com */
 const EMAILJS_SERVICE_ID='PASTE_SERVICE_ID';
 const EMAILJS_TEMPLATE_ID='PASTE_TEMPLATE_ID';
 const EMAILJS_PUBLIC_KEY='PASTE_PUBLIC_KEY';
+async function loadAdminDashboard(){
+  try{
+    const [st,cl,rn]=await Promise.all([db.collection('staff').get(),db.collection('clients').get(),db.collection('renewals').get()]);
+    $('dbStaff').textContent=st.docs.length; $('dbClients').textContent=cl.docs.length;
+    const rev=cl.docs.reduce((a,c)=>a+Number(c.data().price||0),0)+rn.docs.reduce((a,r)=>a+Number(r.data().price||0),0);
+    $('dbRevenue').textContent='₹'+rev.toLocaleString('en-IN');
+  }catch(e){}
+}
 async function loadAdminAbout(){
   $('shareLink').textContent=APP_LINK;
   $('aName').value=session.name||''; $('aPhone').value=session.phone||''; $('aEmail').value=session.email||'';
+  $('wName').textContent = session.name || session.id || 'Admin';
+  $('wPic').innerHTML = session.photo ? `<img src="${esc(session.photo)}">` : esc((session.name||session.id||'A').trim().charAt(0).toUpperCase());
   $('aPic').innerHTML = session.photo ? `<img src="${esc(session.photo)}">` : 'A';
 }
 async function saveAdminProfile(){
   $('aProfileErr').classList.add('hidden');
+  if(!session || !session.docId){ showErr('aProfileErr','Your login session is old. Please logout and login again, then try again.'); return; }
   const name=$('aName').value.trim(), phone=$('aPhone').value.trim(), email=$('aEmail').value.trim().toLowerCase();
+  if(email && !/^\S+@\S+\.\S+$/.test(email)){ showErr('aProfileErr','Please enter a valid email address.'); return; }
   const file=$('aPhotoFile').files[0];
   try{
     const data={name,phone,email};
     if(file){ const r=await uploadFile(file,'admin-photos'); data.photoUrl=r.url; data.photoAssetId=r.id; }
     await db.doc('admins/'+session.docId).update(data);
     session.name=name; session.phone=phone; session.email=email; if(data.photoUrl) session.photo=data.photoUrl;
+    saveSession();
     $('aPhotoFile').value='';
     loadAdminAbout();
+    $('aBtnSaveProfile').textContent='Saved ✓'; setTimeout(()=>$('aBtnSaveProfile').textContent='Save Profile',1500);
   }catch(e){ showErr('aProfileErr','Failed: '+e.message); }
 }
 async function copyShareLink(){
@@ -563,6 +743,15 @@ async function init(){
   $('btnLight').onclick=()=>setTheme('light'); $('btnDark').onclick=()=>setTheme('dark');
   $('aBtnLight').onclick=()=>setTheme('light'); $('aBtnDark').onclick=()=>setTheme('dark');
   $('aBtnChangePass').onclick=changeAdminPassword;
+  $('btnAppLockA').onclick=openLockSetup; $('btnAppLockS').onclick=openLockSetup;
+  $('btnLsClose').onclick=()=>$('lockSetupModal').classList.add('hidden');
+  $('btnLsEnable').onclick=lsEnable; $('btnLsChange').onclick=lsChange; $('btnLsOff').onclick=lsOff; $('btnLsBio').onclick=lsBio;
+  $('btnLockForgot').onclick=()=>{ if(confirm('This will log you out and remove the App Lock. Continue?')) forceLogout(''); };
+  ['lsNewPin','lsNewPin2','lsCurPin','lsChgPin'].forEach(i=>limitDigits(i,4));
+  refreshLockStatus();
+  $('aBtnSaveProfile').onclick=saveAdminProfile;
+  $('btnCopyLink').onclick=copyShareLink;
+  $('btnSaveStPhoto').onclick=saveStaffPhoto;
   $('linkForgot').onclick=openForgot;
   $('btnFpBack').onclick=closeForgot;
   $('btnFpSend').onclick=()=>fpSendOtp(false);
@@ -570,7 +759,8 @@ async function init(){
   $('btnFpReset').onclick=fpResetPassword;
   limitDigits('fpOtp',4);
   $('btnSaveStEmail').onclick=saveStaffEmail;
-  restoreSession();
+  await restoreSession();
+  setTimeout(()=>{ const sp=document.getElementById('splash'); if(sp) sp.classList.add('hidden'); },900);
 }
 
 /* ---------- Forgot password with 4-digit OTP sent by email ---------- */
@@ -638,12 +828,150 @@ async function fpResetPassword(){
     setTimeout(closeForgot,2000);
   }catch(e){ showErr('fpErr','Failed: '+e.message); }
 }
+async function saveStaffPhoto(){
+  $('stPhotoErr').classList.add('hidden');
+  const file=$('stPhotoFile').files[0];
+  if(!file){ showErr('stPhotoErr','Please choose a photo first.'); return; }
+  try{
+    const r=await uploadFile(file,'staff-photos');
+    await db.doc('staff/'+session.id).update({photoUrl:r.url, photoAssetId:r.id});
+    session.photo=r.url; saveSession();
+    const picHtml=`<img src="${esc(r.url)}">`;
+    $('staffPic').innerHTML=picHtml; $('stPicBig').innerHTML=picHtml;
+    $('stPhotoFile').value='';
+    $('btnSaveStPhoto').textContent='Saved ✓'; setTimeout(()=>$('btnSaveStPhoto').textContent='Save Photo',1500);
+  }catch(e){ showErr('stPhotoErr','Failed: '+e.message); }
+}
 async function saveStaffEmail(){
   $('stEmailErr').classList.add('hidden');
   const email=$('stEmail').value.trim().toLowerCase();
   if(email && !/^\S+@\S+\.\S+$/.test(email)){ showErr('stEmailErr','Please enter a valid email address.'); return; }
   try{ await db.doc('staff/'+session.id).update({email}); session.email=email; saveSession(); $('btnSaveStEmail').textContent='Saved ✓'; setTimeout(()=>$('btnSaveStEmail').textContent='Save Email',1500); }
   catch(e){ showErr('stEmailErr','Failed: '+e.message); }
+}
+
+/* ---------- App Lock (4-digit PIN + fingerprint) ---------- */
+const LOCK_KEY='app_lock_v1', LOCK_AFTER_MS=30*1000;
+function getLock(){ try{ const r=localStorage.getItem(LOCK_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function setLockCfg(o){ try{ localStorage.setItem(LOCK_KEY, JSON.stringify(o)); }catch(e){} }
+function clearLockCfg(){ try{ localStorage.removeItem(LOCK_KEY); }catch(e){} }
+async function hashPin(pin,salt){
+  const data=new TextEncoder().encode(salt+':'+pin);
+  if(window.crypto && crypto.subtle){ const h=await crypto.subtle.digest('SHA-256',data); return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join(''); }
+  return btoa(salt+':'+pin);
+}
+function b64(buf){ let s=''; new Uint8Array(buf).forEach(b=>s+=String.fromCharCode(b)); return btoa(s); }
+function unb64(s){ return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); }
+async function bioAvailable(){ try{ return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ return false; } }
+async function bioRegister(){
+  const cred=await navigator.credentials.create({publicKey:{
+    challenge:crypto.getRandomValues(new Uint8Array(32)),
+    rp:{name:'Staff-Client Manager', id:location.hostname},
+    user:{id:crypto.getRandomValues(new Uint8Array(16)), name:'app-user', displayName:'App user'},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+    authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged'},
+    timeout:60000, attestation:'none'}});
+  return b64(cred.rawId);
+}
+async function bioVerify(credId){
+  await navigator.credentials.get({publicKey:{
+    challenge:crypto.getRandomValues(new Uint8Array(32)),
+    allowCredentials:[{type:'public-key', id:unb64(credId), transports:['internal']}],
+    userVerification:'required', timeout:60000, rpId:location.hostname}});
+  return true;
+}
+function refreshLockStatus(){
+  const L=getLock();
+  const t = L ? 'App lock is ON'+(L.bio?' (fingerprint enabled)':' (PIN only)') : 'App lock is OFF';
+  ['lockStatusA','lockStatusS'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=t; });
+}
+/* lock screen */
+let lockBuf='', lockFails=0, hiddenAt=0;
+function renderDots(){ document.querySelectorAll('#lockDots span').forEach((d,i)=>d.classList.toggle('on',i<lockBuf.length)); }
+function showLock(){
+  const L=getLock(); if(!L) return;
+  lockBuf=''; lockFails=0; renderDots(); $('lockErr').textContent='';
+  $('btnLockBio').style.visibility = L.bio ? 'visible' : 'hidden';
+  $('lockView').classList.remove('hidden');
+  if(L.bio) setTimeout(tryBioUnlock,400);
+}
+function hideLock(){ $('lockView').classList.add('hidden'); lockBuf=''; renderDots(); }
+async function lockKey(d){
+  if(lockBuf.length>=4) return;
+  lockBuf+=d; renderDots(); $('lockErr').textContent='';
+  if(lockBuf.length===4){
+    const L=getLock(); if(!L){ hideLock(); return; }
+    const h=await hashPin(lockBuf,L.salt);
+    if(h===L.hash){ lockFails=0; hideLock(); }
+    else{
+      lockFails++; lockBuf=''; renderDots();
+      if(lockFails>=5){ forceLogout('Too many wrong PINs. Please login again.'); }
+      else $('lockErr').textContent='Wrong PIN. Attempts left: '+(5-lockFails);
+    }
+  }
+}
+function lockBack(){ lockBuf=lockBuf.slice(0,-1); renderDots(); }
+async function tryBioUnlock(){
+  const L=getLock(); if(!L||!L.bio) return;
+  try{ await bioVerify(L.bio); lockFails=0; hideLock(); }catch(e){ /* cancelled or failed: user can use the PIN */ }
+}
+function forceLogout(msg){
+  clearLockCfg(); refreshLockStatus();
+  session=null; clearSession();
+  $('adminView').classList.add('hidden'); $('staffView').classList.add('hidden'); $('forgotView').classList.add('hidden');
+  $('loginView').classList.remove('hidden'); $('loginId').value=''; $('loginPass').value='';
+  hideLock(); if(msg) alert(msg);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ hiddenAt=Date.now(); }
+  else if(session && getLock() && hiddenAt && Date.now()-hiddenAt>LOCK_AFTER_MS && $('lockView').classList.contains('hidden')){ showLock(); }
+});
+/* setup modal */
+function lsMsg(kind,msg){ $('lsErr').classList.add('hidden'); $('lsOk').classList.add('hidden'); const e=kind==='err'?$('lsErr'):$('lsOk'); e.textContent=msg; e.classList.remove('hidden'); }
+function lsClear(){ ['lsNewPin','lsNewPin2','lsCurPin','lsChgPin'].forEach(i=>$(i).value=''); $('lsErr').classList.add('hidden'); $('lsOk').classList.add('hidden'); }
+function refreshLockModal(){
+  const L=getLock();
+  $('lsOffBox').classList.toggle('hidden',!!L); $('lsOnBox').classList.toggle('hidden',!L);
+  $('btnLsBio').textContent = (L&&L.bio) ? 'Disable fingerprint' : 'Enable fingerprint';
+  refreshLockStatus();
+}
+function openLockSetup(){ lsClear(); refreshLockModal(); $('lockSetupModal').classList.remove('hidden'); }
+async function lsCheckCurrent(){
+  const L=getLock(); const cur=$('lsCurPin').value;
+  if(!L) return false;
+  if(cur.length!==4){ lsMsg('err','Please enter your current 4-digit PIN.'); return false; }
+  if(await hashPin(cur,L.salt)!==L.hash){ lsMsg('err','Current PIN is wrong.'); return false; }
+  return true;
+}
+async function lsEnable(){
+  const a=$('lsNewPin').value, b=$('lsNewPin2').value;
+  if(!/^\d{4}$/.test(a)){ lsMsg('err','PIN must be exactly 4 digits.'); return; }
+  if(a!==b){ lsMsg('err','The two PINs do not match.'); return; }
+  const salt=b64(crypto.getRandomValues(new Uint8Array(12)));
+  setLockCfg({salt, hash:await hashPin(a,salt), bio:null});
+  lsClear(); refreshLockModal(); lsMsg('ok','App lock turned on. You can now enable fingerprint too.');
+}
+async function lsChange(){
+  if(!(await lsCheckCurrent())) return;
+  const n=$('lsChgPin').value;
+  if(!/^\d{4}$/.test(n)){ lsMsg('err','New PIN must be exactly 4 digits.'); return; }
+  const L=getLock(); const salt=b64(crypto.getRandomValues(new Uint8Array(12)));
+  setLockCfg({salt, hash:await hashPin(n,salt), bio:L.bio||null});
+  lsClear(); refreshLockModal(); lsMsg('ok','PIN changed.');
+}
+async function lsOff(){
+  if(!(await lsCheckCurrent())) return;
+  clearLockCfg(); lsClear(); refreshLockModal(); lsMsg('ok','App lock turned off.');
+}
+async function lsBio(){
+  if(!(await lsCheckCurrent())) return;
+  const L=getLock();
+  if(L.bio){ setLockCfg({salt:L.salt,hash:L.hash,bio:null}); lsClear(); refreshLockModal(); lsMsg('ok','Fingerprint disabled.'); return; }
+  if(!(await bioAvailable())){ lsMsg('err','Fingerprint is not available on this phone or browser. Make sure a fingerprint is saved in your phone settings.'); return; }
+  try{
+    const id=await bioRegister();
+    setLockCfg({salt:L.salt,hash:L.hash,bio:id}); lsClear(); refreshLockModal(); lsMsg('ok','Fingerprint enabled.');
+  }catch(e){ lsMsg('err','Could not enable fingerprint: '+(e.message||e.name)); }
 }
 const SESSION_KEY='app_session_v1', SESSION_MAX_IDLE_MS=60*60*1000;
 function saveSession(){
@@ -652,6 +980,13 @@ function saveSession(){
 }
 function clearSession(){ try{ localStorage.removeItem(SESSION_KEY); }catch(e){} }
 async function restoreSession(){
+  let hasSaved=false;
+  try{ const raw=localStorage.getItem(SESSION_KEY); if(raw){ const sv=JSON.parse(raw); hasSaved=!!(sv&&sv.session&&Date.now()-sv.savedAt<=SESSION_MAX_IDLE_MS); } }catch(e){}
+  if(hasSaved && getLock()) showLock();
+  await restoreSessionInner();
+  if(!session) hideLock();
+}
+async function restoreSessionInner(){
   let saved=null;
   try{ const raw=localStorage.getItem(SESSION_KEY); if(raw) saved=JSON.parse(raw); }catch(e){}
   if(!saved || !saved.session) return;
@@ -727,7 +1062,7 @@ async function showAdmin(){
   $('loginView').classList.add('hidden'); $('adminView').classList.remove('hidden');
   switchAdminTab('adHome');
   loadStaffOptions(); loadStaffList(); loadClientList(); loadRequests(); loadWithdrawals(); loadDemos();
-  loadAdmins(); loadAdminAbout(); loadRenewalRequests();
+  loadAdmins(); loadAdminAbout(); loadRenewalRequests(); loadAdminDashboard();
 }
 function switchAdminTab(t){
   ['adHome','adClients','adRequests','adWithdrawals','adSettings'].forEach(x=>$(x).classList.toggle('hidden',x!==t));
@@ -797,6 +1132,8 @@ async function openStaffDetail(id){
       <div class="muted" style="margin-top:6px">ID: <b>${esc(id)}</b> &nbsp; Phone: ${esc(sd.phone||'-')} &nbsp; Address: ${esc(sd.address||'-')} &nbsp; Income %: <b>${pct}%</b></div>
       <label>Email (for OTP reset)</label>
       <div class="inline"><input id="sdEmail" type="email" value="${esc(sd.email||'')}"><button class="secondary" id="btnSdEmail">Save</button></div>
+      <label>Profile photo</label>
+      <div class="inline"><input id="sdPhoto" type="file" accept="image/*"><button class="secondary" id="btnSdPhoto">Save</button></div>
     </div>
     <div class="card">
       <div class="row" style="font-weight:600;border:none"><span>Members Added</span><span>${mine.length}</span></div>
@@ -820,6 +1157,7 @@ async function openStaffDetail(id){
     <div class="card"><h2>Members</h2>${membersHtml}</div>
     ${renewalsHtml ? `<div class="card"><h2>Renewals Processed</h2>${renewalsHtml}</div>` : ''}
   `;
+  $('btnSdPhoto').onclick=async()=>{ const f=$('sdPhoto').files[0]; if(!f){ alert('Please choose a photo first.'); return; } try{ const r=await uploadFile(f,'staff-photos'); await db.doc('staff/'+id).update({photoUrl:r.url,photoAssetId:r.id}); openStaffDetail(id); }catch(e){ alert('Failed: '+e.message); } };
   $('btnSdEmail').onclick=async()=>{ try{ await db.doc('staff/'+id).update({email:$('sdEmail').value.trim().toLowerCase()}); $('btnSdEmail').textContent='Saved ✓'; setTimeout(()=>{ if($('btnSdEmail')) $('btnSdEmail').textContent='Save'; },1500); }catch(e){ alert('Failed: '+e.message); } };
   adjMode = 'add';
   $('adjAddBtn').classList.add('active-choice'); $('adjAddBtn').style.background='var(--good)'; $('adjAddBtn').style.color='#fff';
@@ -1223,6 +1561,7 @@ async function loadMyClients(){
   updateCountdowns();
 }
 init();
+setTimeout(()=>{ const sp=document.getElementById('splash'); if(sp) sp.classList.add('hidden'); },6000);
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('service-worker.js').catch(()=>{}); }); }
 </script>
 </body>
