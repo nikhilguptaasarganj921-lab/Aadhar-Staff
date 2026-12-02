@@ -72,6 +72,9 @@ button.secondary{background:rgba(var(--accent-rgb),.08);border:1px solid rgba(va
 :root[data-theme="light"] .bottomnav{background:rgba(255,253,247,.9)}
 .navbtn{flex:1;background:none!important;border:none!important;box-shadow:none!important;color:var(--muted);padding:10px 2px;font-size:.68rem;margin:0;border-radius:0;font-weight:500}
 .navbtn.active{color:var(--accent);font-weight:700;text-shadow:0 0 12px rgba(var(--accent-rgb),.55)}
+:root[data-theme="light"] .badge,:root[data-theme="light"] .stat b,:root[data-theme="light"] .brand b,:root[data-theme="light"] .navbtn.active,:root[data-theme="light"] h1{color:color-mix(in srgb,var(--accent) 60%,#000)}
+:root[data-theme="light"] h1{background:none;-webkit-background-clip:border-box;background-clip:border-box}
+.card>h1{margin-bottom:10px}
 .brand{font-weight:800;letter-spacing:.3px}
 .brand b{color:var(--accent)}
 .brandrow{display:flex;align-items:center;gap:8px;font-size:1.25rem}
@@ -629,9 +632,9 @@ async function loadAdminDashboard(){
 async function loadAdminAbout(){
   $('shareLink').textContent=APP_LINK;
   $('aName').value=session.name||''; $('aPhone').value=session.phone||''; $('aEmail').value=session.email||'';
+  $('aPic').innerHTML = session.photo ? `<img src="${esc(session.photo)}">` : esc((session.name||session.id||'A').trim().charAt(0).toUpperCase());
   $('wName').textContent = session.name || session.id || 'Admin';
   $('wPic').innerHTML = session.photo ? `<img src="${esc(session.photo)}">` : esc((session.name||session.id||'A').trim().charAt(0).toUpperCase());
-  $('aPic').innerHTML = session.photo ? `<img src="${esc(session.photo)}">` : 'A';
 }
 async function saveAdminProfile(){
   $('aProfileErr').classList.add('hidden');
@@ -1282,6 +1285,7 @@ function updateCountdowns(){
 setInterval(updateCountdowns,1000);
 setInterval(()=>{
   if(session && session.role==='admin' && $('adClients') && !$('adClients').classList.contains('hidden')) loadClientList();
+  if(session && session.role==='admin' && $('adHome') && !$('adHome').classList.contains('hidden')) loadAdminDashboard();
   if(session && session.role==='staff') loadMyClients();
 }, 30000);
 async function searchClient(){
